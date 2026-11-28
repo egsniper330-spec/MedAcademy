@@ -821,6 +821,13 @@ final class AnalyticsController
         );
         $results['orphan_profiles'] = $orphanProfiles;
 
+        // Reverse check: login accounts that have no profile row. Such an account
+        // can sign in but has no name, role data or permissions record.
+        $orphanUsers = (int) $db->value(
+            "SELECT COUNT(*) FROM users u WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.id = u.id)", [], 0
+        );
+        $results['orphan_users'] = $orphanUsers;
+
         // Check enrollments without profiles
         $orphanEnrollments = (int) $db->value(
             "SELECT COUNT(*) FROM enrollments e WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.id = e.student_id)", [], 0
