@@ -3,7 +3,7 @@ import { AppModal } from '@/components/AppModal';
 import { PageHeader } from '@/components/PageHeader';
 import {
   View, Text, ScrollView, useColorScheme, Pressable, RefreshControl,
-  TextInput, ActivityIndicator, Modal, FlatList,
+  TextInput, ActivityIndicator, Modal, FlatList, useWindowDimensions,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Search, Users, MoreVertical, Phone, Mail, UserPlus, Eye, EyeOff, ChevronDown, CheckCircle, CheckSquare, AlertTriangle } from 'lucide-react-native';
@@ -121,6 +121,9 @@ export default function AdminUsers() {
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
   const layout = useLayout();
+  const { width: screenWidth } = useWindowDimensions();
+  // Phones: the "Add User" label would squeeze the page title into an ellipsis, so show an icon-only button.
+  const compactHeader = screenWidth < 520;
   const { showToast } = useToast();
   const { t } = useTranslation();
   const router = useRouter();
@@ -537,7 +540,14 @@ export default function AdminUsers() {
                 >
                   <CheckSquare size={18} color={bulkMode ? c.primary : `${c.text}70`} />
                 </Pressable>
-                <NeuButton label={t('adminUsers.addUser')} icon={<UserPlus size={15} color="#fff" />} onPress={openCreateModal} style={{ paddingHorizontal: 14 }} />
+                {compactHeader ? (
+                  <Pressable onPress={openCreateModal} accessibilityRole="button" accessibilityLabel={t('adminUsers.addUser')}
+                    style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
+                    <UserPlus size={18} color="#fff" />
+                  </Pressable>
+                ) : (
+                  <NeuButton label={t('adminUsers.addUser')} icon={<UserPlus size={15} color="#fff" />} onPress={openCreateModal} style={{ paddingHorizontal: 14 }} />
+                )}
               </View>
             }
           />
