@@ -122,6 +122,7 @@ export const SUPERADMIN_TABS: RoleTabDef[] = [
   { name: 'sa-redeem-codes',         title: 'Redeem Codes',           hidden: true },
   { name: 'sa-audit',                title: 'Audit Trail',            hidden: true },
   { name: 'health',                  title: 'System Health',          hidden: true },
+  { name: 'watermark-service',       title: 'Watermark Service',      hidden: true },
   { name: 'sec-dashboard',           title: 'Security Dashboard',     hidden: true },
   { name: 'app-updates',             title: 'App Updates',            hidden: true },
   { name: 'feature-flags',           title: 'Feature Flags',          hidden: true },
