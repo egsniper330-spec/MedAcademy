@@ -8,7 +8,6 @@
  */
 
 import { isStaffRole } from './permissions';
-import { MOCK_ENABLED, mockRequest, mockSession } from './mock';
 
 const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://api.medacademy.site';
 export const API_BASE = RAW_BASE.replace(/\/+$/, '');
@@ -177,7 +176,6 @@ export async function refreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
   const token = getRefreshToken();
   if (!token) return false;
-  if (MOCK_ENABLED) { setSession(mockSession()); return true; }
 
   refreshPromise = (async () => {
     try {
@@ -210,7 +208,6 @@ export async function refreshSession(): Promise<boolean> {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, query, auth = true, retry = true, signal, headers = {} } = options;
-  if (MOCK_ENABLED) return mockRequest(path, method, body) as T;
 
   const doFetch = async (): Promise<Response> => {
     const requestHeaders: Record<string, string> = { Accept: 'application/json', ...headers };
@@ -267,11 +264,11 @@ export const api = {
     request<T>(path, { method: 'DELETE', query }),
 };
 
-export async function login(identifier: string, password: string): Promise<PublicUser> {
+export async function login(identifier: string, password: string, totpCode?: string): Promise<PublicUser> {
   const data = await request<LoginResponse>('/portal/auth/login', {
     method: 'POST',
     auth: false,
-    body: { identifier: identifier.trim(), password },
+    body: { identifier: identifier.trim(), password, ...(totpCode ? { totp_code: totpCode } : {}) },
   });
   if (!data?.session?.access_token || !data.session.refresh_token) {
     throw new ApiError('The server did not return a portal session.', 500, 'invalid_session');

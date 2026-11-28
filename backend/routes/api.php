@@ -17,6 +17,7 @@ use MedAcademy\Middleware\MaintenanceMiddleware;
 use MedAcademy\Controllers\NotificationController;
 use MedAcademy\Controllers\PdfForensicController;
 use MedAcademy\Controllers\WatermarkServiceController;
+use MedAcademy\Controllers\MfaController;
 use MedAcademy\Controllers\PlatformController;
 use MedAcademy\Controllers\SecurityController;
 use MedAcademy\Controllers\SecurityEvidenceController;
@@ -66,6 +67,12 @@ $router->post('/auth/login', [AuthController::class, 'login']);
 // Staff-only web portal login: identical credential pipeline, but a student
 // receives 403 before any session is issued (mobile student login unchanged).
 $router->post('/portal/auth/login', [AuthController::class, 'portalLogin']);
+$router->post('/auth/mfa/enroll/start', [MfaController::class, 'enrollStart']);
+$router->post('/auth/mfa/enroll/confirm', [MfaController::class, 'enrollConfirm']);
+$router->get('/auth/mfa/status', [MfaController::class, 'status'], $auth);
+$router->post('/auth/mfa/setup', [MfaController::class, 'setup'], $auth + ['role' => ['admin', 'super_admin']]);
+$router->post('/auth/mfa/confirm', [MfaController::class, 'confirm'], $auth + ['role' => ['admin', 'super_admin']]);
+$router->post('/admin/mfa/reset', [MfaController::class, 'reset'], $auth + ['role' => ['super_admin']]);
 $router->post('/auth/refresh', [AuthController::class, 'refresh']);
 
 // ---- Maintenance Mode (server-authoritative) -------------------------------

@@ -264,7 +264,7 @@ code, .code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monosp
 .table-wrap th { text-align: start; font-size: 0.66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; background: var(--surface-2); padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .table-wrap td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table-wrap tbody tr:last-child td { border-bottom: 0; }
-.table-wrap tbody tr:hover { background: transparent; }
+.table-wrap tbody tr:hover { background: #fbfdff; }
 .table-wrap .align-end { text-align: end; }
 .selected-row { background: var(--primary-soft) !important; }
 .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 0.76rem; color: var(--muted); }
@@ -534,3 +534,9 @@ code, .code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monosp
   .avatar-lg { width: 56px; height: 56px; }
   .identity-name { font-size: 1.08rem; }
 }
+
+.mfa-key { display: block; word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,.12)); font-size: 14px; letter-spacing: .08em; }
+.mfa-codes { padding: 12px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,.12)); font-size: 15px; line-height: 1.7; margin: 0; white-space: pre-wrap; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.check-row { display: flex; gap: 8px; align-items: center; }
+.link-btn { background: none; border: 0; color: var(--primary, #4f46e5); cursor: pointer; padding: 8px 0; text-align: center; width: 100%; }

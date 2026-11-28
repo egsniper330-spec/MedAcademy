@@ -254,6 +254,32 @@ final class AuthService
             $this->flags->assertEnabled('user_login', $request);
         }
 
+        // ── Two-step verification (admin / super admin) ─────────────────────
+        // Asked ONCE per sign-in, after the password is verified and before any session or
+        // device row is created. Accounts that enrolled always need a code; accounts that have
+        // not enrolled are only stopped when the server switch MFA_ENFORCE is on (they then
+        // enroll through /auth/mfa/enroll/* and sign in again). The session that follows is a
+        // normal long-lived one: nothing here is asked on app open.
+        if (MfaService::appliesTo((string) ($account['role'] ?? ''))) {
+            $mfa = new MfaService();
+            if ($mfa->isEnrolled($userId)) {
+                $code = trim((string) ($data['totp_code'] ?? $data['recovery_code'] ?? ''));
+                if ($code === '') {
+                    $this->recordLogin($userId, $request, false, 'mfa_required');
+                    throw new ApiException(401, 'Enter the 6-digit code from your authenticator app.', 'mfa_required');
+                }
+                RateLimitService::forKey('mfa_code', $userId, 8, 300);
+                if ($mfa->verifyLogin($userId, $code) === null) {
+                    $pairThrottle->recordFailure($request->clientIp(), $identifier);
+                    $this->recordLogin($userId, $request, false, 'mfa_invalid');
+                    throw new ApiException(401, 'That code is not correct or was already used.', 'mfa_invalid');
+                }
+            } elseif (MfaService::enforced()) {
+                $this->recordLogin($userId, $request, false, 'mfa_enrollment_required');
+                throw new ApiException(403, 'Two-step verification must be set up before you can sign in.', 'mfa_enrollment_required');
+            }
+        }
+
         // device pre-login check (pre_login_device_check port)
         $deviceData = $this->devicePayload($request, $data);
         $installationId = $deviceData['installation_id'] ?? null;
@@ -293,6 +319,32 @@ final class AuthService
             'session' => $this->sessions->issue($userId, $account['role'], (int) $account['security_version'], $deviceId),
             'device' => $device,
         ];
+    }
+
+    /**
+     * Credential check for the pre-session two-step enrollment endpoints. Same lookup, same
+     * throttles and the same generic failure as login(); only admin / super admin qualify.
+     *
+     * @return array<string,mixed> the account row
+     */
+    public function accountForMfaEnrollment(Request $request, array $data): array
+    {
+        $this->rateLimit('login:' . $request->clientIp(), Config::int('RATE_LIMIT_LOGIN_PER_MINUTE', 10), 60);
+        $identifier = trim((string) ($data['identifier'] ?? $data['email'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+        if ($identifier === '' || $password === '') {
+            throw new ApiException(422, 'Identifier and password are required');
+        }
+        $pairThrottle = new LoginPairThrottleService();
+        $pairThrottle->assertAllowed($request->clientIp(), $identifier);
+        $account = $this->resolveIdentifier($identifier);
+        if ($account === null || !Password::verify($password, (string) ($account['encrypted_password'] ?? ''))
+            || in_array($account['status'], ['suspended', 'blocked', 'trashed', 'deleted'], true)
+            || !MfaService::appliesTo((string) ($account['role'] ?? ''))) {
+            $pairThrottle->recordFailure($request->clientIp(), $identifier);
+            throw new ApiException(401, 'Invalid login credentials');
+        }
+        return $account;
     }
 
     public function refresh(Request $request): array

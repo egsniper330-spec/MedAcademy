@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound, Save, ShieldCheck } from 'lucide-react';
+import { MfaEnroll } from '../components/MfaEnroll';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -88,6 +89,7 @@ export default function Profile() {
     <>
       <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
       <div className="two-column">
+        <MfaCard role={data?.role} />
         <Card>
           <div className="card-head"><h2>{t('profile.fullName')}</h2><Badge value={data?.role} /></div>
           <form onSubmit={save} className="stack">
@@ -113,5 +115,38 @@ export default function Profile() {
         </Card>
       </div>
     </>
+  );
+}
+
+interface MfaStatus { enrolled: boolean; pending: boolean; recovery_remaining: number; enforced: boolean; applies: boolean }
+
+/** Two-step verification (authenticator app) for admin and super admin accounts. */
+function MfaCard({ role }: { role?: string }) {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<MfaStatus | null>(null);
+  const [setup, setSetup] = useState(false);
+  const load = () => { api.get<MfaStatus>('/auth/mfa/status').then(setStatus).catch(() => setStatus(null)); };
+  useEffect(load, []);
+  if (role !== 'admin' && role !== 'super_admin') return null;
+  return (
+    <Card>
+      <div className="card-head">
+        <h2>{t('mfa.title')}</h2>
+        {status && <Badge tone={status.enrolled ? 'green' : 'amber'}>{status.enrolled ? t('mfa.on') : t('mfa.off')}</Badge>}
+      </div>
+      {setup ? (
+        <MfaEnroll
+          start={() => api.post<{ secret: string; otpauth_uri: string }>('/auth/mfa/setup')}
+          confirm={(code) => api.post<{ recovery_codes: string[] }>('/auth/mfa/confirm', { code })}
+          onDone={() => { setSetup(false); load(); }}
+          doneLabel={t('mfa.done')}
+        />
+      ) : (
+        <div className="stack">
+          <p className="muted small">{status?.enrolled ? `${t('mfa.enabledText')} ${t('mfa.recoveryLeft')}: ${status.recovery_remaining}` : t('mfa.setupText')}</p>
+          {status && !status.enrolled && <Button variant="primary" icon={<ShieldCheck size={16} />} onClick={() => setSetup(true)}>{t('mfa.setup')}</Button>}
+        </div>
+      )}
+    </Card>
   );
 }

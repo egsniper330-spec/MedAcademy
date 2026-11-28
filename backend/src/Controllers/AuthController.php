@@ -347,6 +347,19 @@ final class AuthController
             'target_email' => $target['email'],
             'target_role' => $target['role'],
         ]);
+        // Alert: a Super Admin session is now acting as another user. Goes to the security
+        // event feed (the Security Dashboard), in addition to the audit entry above.
+        try {
+            (new \MedAcademy\Services\SecurityService())->logEvent((string) $actorId, [
+                'event_type'       => 'impersonation_started',
+                'detection_method' => 'Super Admin started impersonating a ' . (string) $target['role'] . ' account',
+                'policy_action'    => 'log_only',
+                'risk_score'       => 30,
+                'ip_address'       => $request->clientIp(),
+            ]);
+        } catch (\Throwable) {
+            // Alerting must never block the audited action.
+        }
 
         return [
             'session' => $session,

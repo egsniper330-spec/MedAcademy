@@ -39,7 +39,7 @@ final class MaintenanceMiddleware
         '/health', '/api/health', '/system-health', '/provider-health',
         '/auth/login', '/auth/refresh', '/auth/logout', '/auth/lookup',
         '/auth/pre-login-check', '/auth/forgot-password', '/auth/reset-password',
-        '/auth/register',
+        '/auth/register', '/auth/mfa/enroll',
         // Phone→email resolution runs BEFORE authentication on the sign-in
         // screen. During maintenance it must still resolve the identifier so
         // the Super Admin can SIGN IN (login itself is exempt) instead of the

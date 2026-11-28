@@ -13,7 +13,7 @@ interface AuthValue {
   user: PublicUser | null;
   loading: boolean;
   error: string | null;
-  signIn: (identifier: string, password: string) => Promise<void>;
+  signIn: (identifier: string, password: string, totpCode?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -50,14 +50,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback(async (identifier: string, password: string) => {
+  const signIn = useCallback(async (identifier: string, password: string, totpCode?: string) => {
     setError(null);
     try {
-      const next = await apiLogin(identifier, password);
+      const next = await apiLogin(identifier, password, totpCode);
       setUser(next);
     } catch (e) {
-      const message = e instanceof ApiError ? e.message : 'Sign-in failed.';
-      setError(message);
+      // Two-step prompts are a normal step of sign-in, not an error message.
+      const step = e instanceof ApiError && (e.code === 'mfa_required' || e.code === 'mfa_enrollment_required');
+      setError(step ? null : (e instanceof ApiError ? e.message : 'Sign-in failed.'));
       throw e;
     }
   }, []);
