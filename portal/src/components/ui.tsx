@@ -309,8 +309,30 @@ export function useToast() {
 
 /* ── Table / pagination ──────────────────────────────────────────────────── */
 
+/** Copies each header's text onto its column cells (data-label) so phones can show stacked cards. */
+function labelCells(table: HTMLTableElement) {
+  const heads = Array.from(table.querySelectorAll('thead th')).map((th) => (th.textContent ?? '').trim());
+  table.querySelectorAll('tbody tr').forEach((tr) => {
+    Array.from(tr.children).forEach((cell, index) => {
+      if (cell.tagName !== 'TD' || cell.hasAttribute('colspan')) return;
+      const label = heads[index];
+      if (label && cell.getAttribute('data-label') !== label && !cell.hasAttribute('data-label-fixed')) cell.setAttribute('data-label', label);
+      if (!label) cell.setAttribute('data-nolabel', '');
+    });
+  });
+}
+
 export function Table({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`table-wrap ${className}`.trim()}><table>{children}</table></div>;
+  const ref = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    const table = ref.current;
+    if (!table) return undefined;
+    labelCells(table);
+    const observer = new MutationObserver(() => labelCells(table));
+    observer.observe(table, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, []);
+  return <div className={`table-wrap ${className}`.trim()}><table ref={ref}>{children}</table></div>;
 }
 
 export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {

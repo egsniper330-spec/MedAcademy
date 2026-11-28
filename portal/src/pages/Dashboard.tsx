@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
-  Activity, BookOpen, CreditCard, FileText, GraduationCap, MonitorSmartphone, Plus, Users, Wallet,
+  Activity, BookOpen, CreditCard, Flag, FileText, GraduationCap, MonitorSmartphone, Palette, Plus, Server, Users, Wallet,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -153,6 +153,13 @@ export default function Dashboard() {
             <Link to="/courses"><Button icon={<BookOpen size={16} />} className="btn-block">{t('nav.courses')}</Button></Link>
             <Link to="/analytics"><Button icon={<Activity size={16} />} className="btn-block">{t('dashboard.viewReports')}</Button></Link>
             <Link to="/audit"><Button icon={<FileText size={16} />} className="btn-block">{t('dashboard.reviewAudit')}</Button></Link>
+            {user?.role === 'super_admin' && (
+              <>
+                <Link to="/branding"><Button icon={<Palette size={16} />} className="btn-block">{t('nav.branding')}</Button></Link>
+                <Link to="/feature-flags"><Button icon={<Flag size={16} />} className="btn-block">{t('nav.flags')}</Button></Link>
+                <Link to="/system"><Button icon={<Server size={16} />} className="btn-block">{t('nav.system')}</Button></Link>
+              </>
+            )}
           </div>
         </Card>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, GraduationCap, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { ApiError } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -44,37 +44,18 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-shell">
-      <div className="auth-aside">
-        <div className="auth-brand">
-          <BrandLogo variant="full" className="auth-logo-full" />
-        </div>
-        <div className="auth-aside-copy">
-          <h1>{t('app.portal')}</h1>
-          <p>{t('login.subtitle')}</p>
-          <ul>
-            <li><ShieldCheck size={18} /> {t('login.secure')}</li>
-            <li><GraduationCap size={18} /> {t('login.courses')}</li>
-            <li><LockKeyhole size={18} /> {t('login.mobileOnly')}</li>
-          </ul>
-        </div>
-        <p className="auth-foot">{t('login.footer')}</p>
+    <div className="auth-shell app-login">
+      <div className="lang-switch auth-lang" role="group" aria-label={t('common.language')}>
+        <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
+        <button type="button" className={lang === 'ar' ? 'active' : ''} onClick={() => setLang('ar')}>AR</button>
       </div>
-
       <main className="auth-main">
-        <div className="auth-card">
-          <div className="auth-card-head">
-            <div className="auth-card-brand">
-              <BrandLogo variant="compact" className="auth-logo-card" />
-            </div>
-            <div className="lang-switch" role="group" aria-label={t('common.language')}>
-              <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
-              <button type="button" className={lang === 'ar' ? 'active' : ''} onClick={() => setLang('ar')}>AR</button>
-            </div>
-          </div>
+        <div className="auth-hero">
+          <BrandLogo variant="full" className="auth-logo-full" />
           <h2>{t('login.title')}</h2>
           <p className="muted">{t('login.subtitle')}</p>
-
+        </div>
+        <div className="auth-card">
           <form onSubmit={onSubmit} noValidate>
             <label className="field" htmlFor="login-identifier">
               <span>{t('login.identifier')}</span>
@@ -118,7 +99,6 @@ export default function Login() {
               {busy ? t('login.working') : t('login.submit')}
             </Button>
           </form>
-
           <div className="auth-note">
             <GraduationCap size={16} />
             <span>{t('login.student')}</span>

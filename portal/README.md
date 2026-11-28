@@ -56,13 +56,12 @@ That is the only backend infrastructure change required by the portal.
 | --- | --- | --- |
 | `/dashboard` | Doctor, Admin, SA | Role-specific KPIs, recent courses/audit, quick actions |
 | `/courses` | Doctor, Admin, SA | List/search/filter, create, edit, publish/unpublish, archive, duplicate, delete, CSV |
-| `/courses/:id` | Doctor, Admin, SA | Course edit, sections CRUD, lessons CRUD, video ID, material upload/delete |
+| `/courses/:id` | Doctor, Admin, SA | Course edit, sections CRUD, lessons CRUD, YouTube URL or coming soon, material upload/delete |
 | `/students` | Doctor | Enrolled students, create+enroll (credits), suspend/resume, remove |
 | `/users` | Admin, SA | Search/filter, detail, role/status, block/restore, trash, password reset, device reset |
 | `/academic` | Admin, SA | Universities, faculties, levels; add, activate/deactivate, delete |
 | `/devices` | Admin, SA | Device list, block/unblock |
 | `/credits` | Doctor, Admin, SA | Balances, ledger, allocate/refund |
-| `/videos` | Doctor, Admin, SA | VdoCipher asset library, import, sync, delete |
 | `/analytics` | Admin, SA | Enrollment/doctor/course analytics, security counters |
 | `/audit` | Admin, SA | Audit log, filter, detail payload, CSV |
 | `/notifications` | All staff | Inbox, mark read |

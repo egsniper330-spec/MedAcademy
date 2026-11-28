@@ -8,6 +8,7 @@
  */
 
 import { isStaffRole } from './permissions';
+import { MOCK_ENABLED, mockRequest, mockSession } from './mock';
 
 const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://api.medacademy.site';
 export const API_BASE = RAW_BASE.replace(/\/+$/, '');
@@ -176,6 +177,7 @@ export async function refreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
   const token = getRefreshToken();
   if (!token) return false;
+  if (MOCK_ENABLED) { setSession(mockSession()); return true; }
 
   refreshPromise = (async () => {
     try {
@@ -208,6 +210,7 @@ export async function refreshSession(): Promise<boolean> {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, query, auth = true, retry = true, signal, headers = {} } = options;
+  if (MOCK_ENABLED) return mockRequest(path, method, body) as T;
 
   const doFetch = async (): Promise<Response> => {
     const requestHeaders: Record<string, string> = { Accept: 'application/json', ...headers };

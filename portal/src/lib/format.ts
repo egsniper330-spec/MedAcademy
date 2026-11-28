@@ -1,19 +1,20 @@
 import type { Lang } from './i18n';
 
 export function formatDate(value: string | null | undefined, lang: Lang = 'en', withTime = false): string {
+  void lang;
   if (!value) return '—';
   const date = new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z');
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+  return new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium',
     ...(withTime ? { timeStyle: 'short' } : {}),
   }).format(date);
 }
 
-export function formatNumber(value: number | string | null | undefined, lang: Lang = 'en'): string {
+export function formatNumber(value: number | string | null | undefined, _lang: Lang = 'en'): string {
   const number = Number(value ?? 0);
   if (!Number.isFinite(number)) return '0';
-  return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US').format(number);
+  return new Intl.NumberFormat('en-US').format(number);
 }
 
 export function formatMoney(value: number | string | null | undefined, lang: Lang = 'en'): string {

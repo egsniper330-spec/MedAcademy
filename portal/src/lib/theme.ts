@@ -20,7 +20,7 @@ function readPreference(): ThemePreference {
   } catch {
     /* storage may be unavailable */
   }
-  return 'system';
+  return 'dark';
 }
 
 function systemTheme(): ResolvedTheme {

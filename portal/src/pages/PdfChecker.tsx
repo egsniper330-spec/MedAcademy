@@ -145,7 +145,7 @@ export default function PdfChecker() {
   }, []);
 
   const dateFormatter = useMemo(
-    () => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
+    () => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
     [lang],
   );
 

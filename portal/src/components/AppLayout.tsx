@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity, BadgeCheck, Bell, BookOpen, Building2, ChevronDown, FileText, Flag,
   GraduationCap, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Palette, Search,
-  Moon, ScanSearch, ShieldCheck, Smartphone, Sparkles, Sun, Users, Wallet, Wrench, X, type LucideIcon,
+  BarChart3, Moon, ScanSearch, ShieldCheck, Smartphone, Sparkles, Sun, Users, Wallet, Wrench, X, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -40,6 +40,7 @@ const NAV: NavGroup[] = [
     items: [
       { to: '/courses', labelKey: 'nav.courses', icon: BookOpen, roles: ALL },
       { to: '/students', labelKey: 'nav.students', icon: GraduationCap, roles: ['doctor'] },
+      { to: '/statistics', labelKey: 'nav.stats', icon: BarChart3, roles: ['doctor'] },
       { to: '/users', labelKey: 'nav.users', icon: Users, roles: STAFF },
       { to: '/academic', labelKey: 'nav.academic', icon: Building2, roles: STAFF },
       { to: '/devices', labelKey: 'nav.devices', icon: MonitorSmartphone, roles: STAFF },
@@ -97,6 +98,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
     return [
       ...items,
       { to: '/notifications', labelKey: 'nav.notifications', icon: Bell, group: 'nav.overview' },
+      { to: '/my-devices', labelKey: 'nav.myDevices', icon: MonitorSmartphone, group: 'nav.overview' },
       { to: '/profile', labelKey: 'nav.profile', icon: Users, group: 'nav.overview' },
     ];
   }, [groups]);
@@ -200,6 +202,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <span className="nav-group-label">{t('nav.account')}</span>
             <NavLink to="/notifications" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Bell size={18} strokeWidth={1.8} /><span>{t('nav.notifications')}</span>
+            </NavLink>
+            <NavLink to="/my-devices" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <MonitorSmartphone size={18} strokeWidth={1.8} /><span>{t('nav.myDevices')}</span>
             </NavLink>
             <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Users size={18} strokeWidth={1.8} /><span>{t('nav.profile')}</span>

@@ -12,6 +12,8 @@ import Students from './pages/Students';
 import Users from './pages/Users';
 import Academic from './pages/Academic';
 import Devices from './pages/Devices';
+import MyDevices from './pages/MyDevices';
+import Statistics from './pages/Statistics';
 import Credits from './pages/Credits';
 import Analytics from './pages/Analytics';
 import Audit from './pages/Audit';
@@ -80,6 +82,8 @@ export default function App() {
       <Route path="/users" element={<Shell><RoleGate roles={ADMIN}><Users /></RoleGate></Shell>} />
       <Route path="/academic" element={<Shell><RoleGate roles={ADMIN}><Academic /></RoleGate></Shell>} />
       <Route path="/devices" element={<Shell><RoleGate roles={ADMIN}><Devices /></RoleGate></Shell>} />
+      <Route path="/my-devices" element={<Shell><MyDevices /></Shell>} />
+      <Route path="/statistics" element={<Shell><RoleGate roles={['doctor']}><Statistics /></RoleGate></Shell>} />
       <Route path="/credits" element={<Shell><RoleGate roles={STAFF}><Credits /></RoleGate></Shell>} />
       <Route path="/analytics" element={<Shell><RoleGate roles={ADMIN}><Analytics /></RoleGate></Shell>} />
       <Route path="/audit" element={<Shell><RoleGate roles={ADMIN}><Audit /></RoleGate></Shell>} />
