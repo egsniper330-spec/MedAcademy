@@ -351,6 +351,12 @@ final class IntegrityService
         $policy = self::policy();
         $tier = $policy['actions'][$action] ?? 'log_only';
         if ($tier !== 'enforce' || !$policy['enabled']) {
+            // Log-only monitoring: nothing is blocked, but when verification is switched on
+            // record every call that WOULD have been refused under "enforce", so the real
+            // false-positive rate is known before enforcement is ever turned on.
+            if ($policy['enabled'] && $tier === 'log_only') {
+                self::recordWouldBlock($userId, $action, $hash, $ip);
+            }
             return; // not enforced — nothing to check (no client input consulted)
         }
 
@@ -389,6 +395,36 @@ final class IntegrityService
         }
 
         throw new ApiException(403, 'This action requires a verified app integrity check. Please reinstall the app from the official source.');
+    }
+
+    /** Telemetry only: never throws, never changes the outcome of the request. */
+    private static function recordWouldBlock(string $userId, string $action, ?string $hash, string $ip): void
+    {
+        try {
+            $reason = 'no_verdict';
+            if ($hash !== null && $hash !== '') {
+                $row = Database::instance()->row(
+                    'SELECT id FROM play_integrity_verdicts
+                      WHERE user_id = ? AND request_hash = ? AND action = ? AND passed = 1 AND expires_at > UTC_TIMESTAMP(6)
+                      LIMIT 1',
+                    [$userId, $hash, $action]
+                );
+                if ($row !== null) {
+                    return; // would pass under enforce
+                }
+                $reason = 'verdict_invalid_or_expired';
+            }
+            (new SecurityService())->logEvent($userId, [
+                'event_type'       => 'integrity_would_block',
+                'detection_method' => "Log-only: {$action} would be refused under enforce ({$reason})",
+                'policy_action'    => 'log_only',
+                'risk_score'       => 10,
+                'platform'         => 'android',
+                'ip_address'       => $ip,
+            ]);
+        } catch (\Throwable) {
+            // Telemetry must never break authorization.
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
