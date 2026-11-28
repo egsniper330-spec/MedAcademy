@@ -21,7 +21,8 @@ import Constants from 'expo-constants';
 import { useSecurity } from '@/lib/SecurityContext';
 import { awaitUpdateCheck } from '@/lib/updateConfigService';
 import { NeuInputRow } from '@/components/NeuInputRow';
-import { t } from '@/lib/i18n';
+import { t, getLocale } from '@/lib/i18n';
+import { MfaEnrollPanel } from '@/components/MfaEnrollPanel';
 
 // Build a stable device fingerprint from hardware identifiers (metadata only — not for enforcement)
 function buildFingerprint(): string {
@@ -52,6 +53,9 @@ export default function SignIn() {
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [step, setStep] = useState<'login' | 'code' | 'enroll'>('login');
+  const [totp, setTotp] = useState('');
+  const ar = getLocale() === 'ar';
 
   // Derive identifier type for icon display ONLY — never use it to change keyboardType,
   // because switching keyboardType on a live TextInput forces a native remount and
@@ -183,13 +187,23 @@ export default function SignIn() {
       };
       _diag('signin-before', { email });
       const signInStart = Date.now();
-      const { data, error: authError } = await backendClient.auth.signInWithPassword({ email, password, ...deviceMeta });
+      const { data, error: authError } = await backendClient.auth.signInWithPassword({ email, password, ...(totp.trim() ? { totp_code: totp.trim() } : {}), ...deviceMeta });
       const signInMs = Date.now() - signInStart;
       _diag('signin-after', { elapsedMs: signInMs, hasSession: !!data?.session });
       if (authError) _diagErr('signin-error', authError);
 
       if (authError) {
         const msg = authError.message ?? '';
+        const ecode = (authError as { code?: string }).code;
+        if (ecode === 'mfa_required') {
+          setStep('code'); setError(''); setLoading(false); return;
+        }
+        if (ecode === 'mfa_invalid') {
+          setError(ar ? 'الكود غير صحيح أو استُخدم من قبل.' : 'That code is not correct or was already used.'); setLoading(false); return;
+        }
+        if (ecode === 'mfa_enrollment_required') {
+          setStep('enroll'); setError(''); setLoading(false); return;
+        }
 
         // 429: too many attempts for this account from this network. Not a
         // network failure and not a bad password. Show the server's wait only
@@ -388,6 +402,7 @@ export default function SignIn() {
         <NeuCard radius={layout.cardRadius} style={{ padding: layout.cardPx }}>
           {/* Email or Phone */}
           <Text style={fieldLabelStyle}>{t('auth.emailOrPhone')}</Text>
+          {step === 'login' ? (<>
           <NeuInputRow
             c={c}
             value={identifier}
@@ -446,6 +461,30 @@ export default function SignIn() {
           ) : null}
 
           <NeuButton label={t('auth.signIn')} onPress={handleSignIn} loading={loading} fullWidth style={{ marginTop: layout.pad.xs }} />
+          </>) : step === 'code' ? (
+            <View style={{ gap: 10 }}>
+              <Text style={{ ...mutedTextStyle(c, 0.6), fontSize: layout.captionSize, lineHeight: layout.captionSize * 1.5 }}>
+                {ar ? 'اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (أو كود استرجاع).' : 'Enter the 6-digit code from your authenticator app (or a recovery code).'}
+              </Text>
+              <NeuInputRow c={c} value={totp} onChangeText={setTotp} placeholder={ar ? 'الكود' : 'Code'}
+                keyboardType="default" autoCapitalize="none" autoCorrect={false} spellCheck={false} />
+              {error ? <Text style={{ color: '#DC2626', fontSize: layout.captionSize }}>{error}</Text> : null}
+              <NeuButton label={t('auth.signIn')} onPress={handleSignIn} loading={loading} disabled={!totp.trim()} fullWidth />
+              <Pressable onPress={() => { setStep('login'); setTotp(''); setError(''); }} accessibilityRole="button">
+                <Text style={{ color: c.primary, fontWeight: '700', fontSize: layout.captionSize, textAlign: 'center' }}>{ar ? 'رجوع' : 'Back'}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ gap: 10 }}>
+              <Text style={{ color: c.text, fontWeight: '700', fontSize: layout.captionSize + 3 }}>
+                {ar ? 'فعّل التحقق بخطوتين' : 'Set up two-step verification'}
+              </Text>
+              <MfaEnrollPanel c={c} ar={ar}
+                start={() => backendClient.auth.mfaEnrollStart(identifier.trim(), password)}
+                confirm={(code: string) => backendClient.auth.mfaEnrollConfirm(identifier.trim(), password, code)}
+                onDone={() => { setStep('code'); setTotp(''); }} />
+            </View>
+          )}
         </NeuCard>
 
         {/* Register link — gap replaces hardcoded marginTop: 16 */}

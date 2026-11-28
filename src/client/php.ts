@@ -864,9 +864,10 @@ const authMethods = {
     return { data: { user: res.data.user ?? null }, error: null };
   },
 
-  signInWithPassword: async ({ email, password, ...device }: {
+  signInWithPassword: async ({ email, password, totp_code, ...device }: {
     email: string;
     password: string;
+    totp_code?: string;
     installation_id?: string;
     device_fingerprint?: string;
     device_name?: string;
@@ -890,6 +891,7 @@ const authMethods = {
     const res = await apiFetch<{ user: AuthUser; session: { access_token: string; refresh_token: string } }>('/auth/login', {
       method: 'POST', body: {
         identifier: email, password,
+        ...(totp_code ? { totp_code } : {}),
         ...(installationId ? { installation_id: installationId } : {}),
         ...(fingerprint ? { device_fingerprint: fingerprint } : {}),
         ...(device.device_name ? { device_name: device.device_name } : {}),
@@ -907,6 +909,14 @@ const authMethods = {
     await storeSession(session);
     return { data: { session, user: d.user }, error: null };
   },
+
+  mfaEnrollStart: (identifier: string, password: string) =>
+    apiFetch<{ secret: string; otpauth_uri: string }>('/auth/mfa/enroll/start', { method: 'POST', body: { identifier, password } }),
+  mfaEnrollConfirm: (identifier: string, password: string, code: string) =>
+    apiFetch<{ enrolled: boolean; recovery_codes: string[] }>('/auth/mfa/enroll/confirm', { method: 'POST', body: { identifier, password, code } }),
+  mfaStatus: () => apiFetch<{ enrolled: boolean; applies: boolean; recovery_remaining?: number }>('/auth/mfa/status'),
+  mfaSetup: () => apiFetch<{ secret: string; otpauth_uri: string }>('/auth/mfa/setup', { method: 'POST', body: {} }),
+  mfaConfirm: (code: string) => apiFetch<{ enrolled: boolean; recovery_codes: string[] }>('/auth/mfa/confirm', { method: 'POST', body: { code } }),
 
   signUp: async ({ email, password, options }: { email: string; password: string; options?: { data?: Record<string, unknown> } }) => {
     const [installationId, fingerprint] = await Promise.all([
