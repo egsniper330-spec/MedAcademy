@@ -84,14 +84,19 @@ final class AnalyticsController
             $counters[$key] = (int) ($catRow[$key] ?? 0);
         }
 
+        // Both breakdowns use the SAME window as total_events and the counters,
+        // so every number on the dashboard describes the same period. Events with
+        // no recorded platform are grouped as "unknown" so the rows add up to the total.
         $byType = $db->select(
-            "SELECT event_type, COUNT(*) as count FROM security_events
-             GROUP BY event_type ORDER BY count DESC LIMIT 20"
+            "SELECT event_type, COUNT(*) as count FROM security_events{$windowSql}
+             GROUP BY event_type ORDER BY count DESC LIMIT 20",
+            $windowBind
         );
 
         $byPlatform = $db->select(
-            "SELECT platform, COUNT(*) as count FROM security_events
-             WHERE platform IS NOT NULL GROUP BY platform ORDER BY count DESC"
+            "SELECT COALESCE(NULLIF(platform, ''), 'unknown') AS platform, COUNT(*) as count FROM security_events{$windowSql}
+             GROUP BY COALESCE(NULLIF(platform, ''), 'unknown') ORDER BY count DESC",
+            $windowBind
         );
 
         $policies = $db->select('SELECT detection_type, action, enabled FROM security_policies ORDER BY detection_type');
