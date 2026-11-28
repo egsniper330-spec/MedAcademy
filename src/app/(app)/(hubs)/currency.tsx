@@ -3,6 +3,7 @@
  * Configure the platform default currency (name, code, symbol, position, decimals).
  * Changes take effect immediately across all revenue/price displays.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import {
   View, Text, TextInput, ActivityIndicator, RefreshControl, useColorScheme, Pressable } from 'react-native';
@@ -19,6 +20,7 @@ import {
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 
 export default function CurrencySettings({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-finance');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
@@ -88,7 +90,7 @@ export default function CurrencySettings({ backTo }: { backTo?: string } = {}) {
         subtitle="Configure how prices are displayed"
         accentColor="#D97706"
         showBack
-        backFallback={backTo ?? '/sa-finance'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx }}>

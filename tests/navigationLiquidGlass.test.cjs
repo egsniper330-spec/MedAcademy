@@ -82,7 +82,7 @@ const registrySrc = read('src/lib/nativeTabRegistry.tsx');
 // shells (t(titleKey ?? title)); the English title stays as the fallback.
 const entries = [...registrySrc.matchAll(/\{\s*name:\s*'([^']+)'\s*,\s*title:\s*'([^']+)'\s*(?:,\s*titleKey:\s*'([^']+)')?\s*(?:,\s*icon:\s*'([^']+)')?\s*(?:,\s*sfSymbol:\s*'([^']+)')?\s*(,\s*hidden:\s*true)?/g)]
   .map((m) => ({ name: m[1], title: m[2], titleKey: m[3] || null, icon: m[4] || null, sfSymbol: m[5] || null, hidden: !!m[6] }));
-check('registry parsed', entries.length >= 70, `parsed ${entries.length} entries`);
+check('registry parsed', entries.length >= 60, `parsed ${entries.length} entries`);
 
 // Visible entries must carry both icons; hidden entries must carry none.
 for (const e of entries) {

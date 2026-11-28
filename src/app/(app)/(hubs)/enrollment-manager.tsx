@@ -2,6 +2,7 @@
  * Enrollment Manager — Admin & Super Admin only
  * v151: visibility_level enum (all | admin_only | super_admin_only)
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, useColorScheme, Pressable,
@@ -260,6 +261,7 @@ function EnrollmentRow({ row, isSuperAdmin, onRemove, onVisibilityChange, changi
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 export default function EnrollmentManager({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-learning');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
@@ -408,7 +410,7 @@ export default function EnrollmentManager({ backTo }: { backTo?: string } = {}) 
     >
       <PageHeader
         title="Enrollment Manager"
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
       <ScrollView automaticallyAdjustKeyboardInsets={process.env.EXPO_OS === 'ios'}
         contentContainerStyle={{ padding: 16 }}

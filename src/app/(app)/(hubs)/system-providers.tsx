@@ -11,6 +11,7 @@
  * INSIDE the content area (never overlays the header); summary chips wrap;
  * every card uses flex so it fits phones and tablets without fixed widths.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, ActivityIndicator, RefreshControl, useColorScheme, Pressable,
@@ -73,6 +74,7 @@ const CHECK_COLORS: Record<string, string> = {
  * Super Admin → Platform hub (the SA shell has no stack to pop).
  */
 export default function SystemDiagnosticsScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-security');
   const router = useRouter();
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
@@ -156,8 +158,8 @@ export default function SystemDiagnosticsScreen({ backTo }: { backTo?: string } 
         title="System Diagnostics"
         subtitle="API, database & service health"
         accentColor="#059669"
-        showBack={!!backTo}
-        onBack={backTo ? () => router.push(backTo as never) : undefined}
+        showBack
+        onBack={() => router.push((backTo ?? fallbackBack) as never)}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx }}>

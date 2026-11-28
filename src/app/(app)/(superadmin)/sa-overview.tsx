@@ -198,13 +198,13 @@ export default function SuperAdminDashboard() {
 
   const quickActions = [
     { icon: UserPlus,     label: t('saOverview.action.addDoctor'),    color: '#16A34A', path: '/sa-users' },
-    { icon: BookOpen,     label: t('saOverview.action.newCourse'),    color: '#7C3AED', path: '/sa-global-search' },
-    { icon: Megaphone,    label: t('saOverview.action.broadcast'),    color: '#D97706', path: '/sa-notifications-center' },
+    { icon: BookOpen,     label: t('saOverview.action.newCourse'),    color: '#7C3AED', path: '/global-search' },
+    { icon: Megaphone,    label: t('saOverview.action.broadcast'),    color: '#D97706', path: '/notifications-center' },
     { icon: CreditCard,   label: t('nav.credits'),                    color: '#7C3AED', path: '/sa-credits' },
     { icon: Shield,       label: t('saOverview.action.auditLogs'),    color: '#DC2626', path: '/sa-audit' },
     { icon: Wrench,       label: t('saOverview.nav.maintenance'),     color: '#6B7280', path: '/maintenance' },
     { icon: Flag,         label: t('saOverview.nav.featureFlags'),    color: '#7C3AED', path: '/feature-flags' },
-    { icon: Database,     label: t('saOverview.action.dbAudit'),      color: '#D97706', path: '/sa-db-audit' },
+    { icon: Database,     label: t('saOverview.action.dbAudit'),      color: '#D97706', path: '/db-audit' },
   ];
 
   const navSections = [
@@ -212,7 +212,7 @@ export default function SuperAdminDashboard() {
       title: t('nav.management'),
       items: [
         { icon: Users,      label: t('nav.allUsers'),            description: t('saOverview.nav.allUsersDesc'),      color: c.primary,  path: '/sa-users' },
-        { icon: BookOpen,   label: t('saOverview.nav.courses'),   description: t('saOverview.nav.coursesDesc'),       color: '#7C3AED',  path: '/sa-global-search' },
+        { icon: BookOpen,   label: t('saOverview.nav.courses'),   description: t('saOverview.nav.coursesDesc'),       color: '#7C3AED',  path: '/global-search' },
         { icon: GraduationCap,label:t('nav.academicStructure'),   description: t('saOverview.nav.academicDesc'),      color: '#2DA8FF',  path: '/sa-academic' },
       ],
     },
@@ -233,7 +233,7 @@ export default function SuperAdminDashboard() {
       title: t('nav.contentMedia'),
       items: [
         { icon: AlertOctagon, label: t('saOverview.nav.watermark'),     description: t('saOverview.nav.watermarkDesc'),    color: '#DC2626',  path: '/content-protection' },
-        { icon: HardDrive,    label: t('saOverview.nav.storage'),       description: t('saOverview.nav.storageDesc'),      color: '#6B7280',  path: '/sa-storage' },
+        { icon: HardDrive,    label: t('saOverview.nav.storage'),       description: t('saOverview.nav.storageDesc'),      color: '#6B7280',  path: '/storage' },
       ],
     },
     {
@@ -243,7 +243,7 @@ export default function SuperAdminDashboard() {
         { icon: FileText,    label: t('nav.reports'),            description: t('saOverview.nav.reportsDesc'),        color: '#7C3AED',  path: '/sa-reports' },
         { icon: Shield,      label: t('nav.auditTrail'),         description: t('saOverview.nav.auditTrailDesc'),     color: '#DC2626',  path: '/sa-audit' },
         { icon: SquareCode,  label: t('nav.creditAnalytics'),    description: t('saOverview.nav.creditAnalyticsDesc'), color: c.primary, path: '/sa-credit-analytics' },
-        { icon: GraduationCap, label: t('nav.enrollmentStats'),  description: t('saOverview.nav.enrollmentStatsDesc'), color: '#7C3AED', path: '/sa-enrollment-stats' },
+        { icon: GraduationCap, label: t('nav.enrollmentStats'),  description: t('saOverview.nav.enrollmentStatsDesc'), color: '#7C3AED', path: '/enrollment-stats' },
       ],
     },
     {
@@ -284,8 +284,8 @@ export default function SuperAdminDashboard() {
         {/* ── Global search ───────────────────────────────────────────── */}
         <Pressable
           onPress={() => {
-            markEntryIntent('/sa-global-search', 'nested');
-            router.push('/sa-global-search' as RelativePathString);
+            markEntryIntent('/global-search', 'nested');
+            router.push('/global-search' as RelativePathString);
           }}
           accessibilityLabel={t('nav.globalSearch')}
           accessibilityRole="search"

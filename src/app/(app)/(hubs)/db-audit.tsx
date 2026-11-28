@@ -18,6 +18,7 @@
  * broken_fks, database.*) — all permanently zero. Fixed by rendering the
  * REAL contract only.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, useColorScheme,
@@ -62,6 +63,7 @@ const RISK_COLOR: Record<string, string> = {
 type LoadState = 'loading' | 'ready' | 'error';
 
 export default function DbAuditPanel({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-security');
   const scheme = useColorScheme();
   const isDark  = scheme === 'dark';
   const c       = isDark ? neuColors.dark : neuColors.light;
@@ -155,7 +157,7 @@ export default function DbAuditPanel({ backTo }: { backTo?: string } = {}) {
         subtitle="Orphan rows, negative balances & table sizes"
         accentColor="#7C3AED"
         showBack
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx }}>

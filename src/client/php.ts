@@ -1342,7 +1342,7 @@ async function invokeFunction<T = any>(
   // and "try again" from them. Dropping them here made every backend refusal
   // reach the UI as an anonymous failure with a generic message.
 ): Promise<{ data: T | null; error: { message: string; status?: number; code?: string; context?: { text: () => Promise<string> } } | null }> {
-  const method: string = FORCE_PUT_FUNCTIONS.has(name) ? 'PUT' : 'POST';
+  const method: string = FORCE_PUT_FUNCTIONS.has(name) ? 'PUT' : (opts.method === 'GET' ? 'GET' : 'POST');
   const payload = (opts.body ?? {}) as Record<string, unknown>;
 
   // 1. Resolve the PHP route (static map, action dispatch, or special cases)

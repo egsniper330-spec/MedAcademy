@@ -55,10 +55,18 @@ export default function FraudAlertsScreen() {
     try {
       const { data } = await backendClient
         .from('fraud_flags')
-        .select('*, doctor:profiles!fraud_flags_doctor_id_fkey(full_name, email)')
+        .select('*')
         .order('created_at', { ascending: false })
         .limit(200);
-      setFlags(data ?? []);
+      const rows = Array.isArray(data) ? (data as any[]) : [];
+      // The server's table API has no embedded joins: look the doctors up separately.
+      const ids = Array.from(new Set(rows.map(r => r.doctor_id).filter(Boolean)));
+      const byId: Record<string, any> = {};
+      if (ids.length) {
+        const { data: docs } = await backendClient.from('profiles').select('id, full_name, email').in('id', ids);
+        for (const d of (Array.isArray(docs) ? (docs as any[]) : [])) byId[d.id] = d;
+      }
+      setFlags(rows.map(r => ({ ...r, doctor: byId[r.doctor_id] ?? null })));
     } catch (_) {}
     setLoading(false);
   }, []);

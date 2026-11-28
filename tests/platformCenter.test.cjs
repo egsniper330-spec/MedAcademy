@@ -450,8 +450,8 @@ function read(rel) {
   // Multi-hub wrappers: each one declares the hub that actually lists it, so a
   // no-history entry never dead-ends on an unrelated section.
   for (const [route, file, target] of [
-    ['sa-currency', 'src/app/(app)/(hubs)/sa-currency.tsx', '/sa-finance'],
-    ['sa-content-protection', 'src/app/(app)/(hubs)/sa-content-protection.tsx', '/sa-content'],
+    ['currency', 'src/app/(app)/(hubs)/sa-currency.tsx', '/sa-finance'],
+    ['content-protection', 'src/app/(app)/(hubs)/sa-content-protection.tsx', '/sa-learning'],
   ]) {
     const w = read(file);
     ok(new RegExp(`backTo="${target}"`).test(w),

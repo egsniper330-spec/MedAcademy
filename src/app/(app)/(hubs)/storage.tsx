@@ -12,6 +12,7 @@
  * is NEVER displayed as 0. Load errors get a proper error + Retry state
  * (never a silent catch — the previous catch(_){} here hid every failure).
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import React, { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, ActivityIndicator,
@@ -88,6 +89,7 @@ function StatTile({ label, value, sub, color, Icon }: {
 }
 
 export default function StorageMonitorScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-learning');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
@@ -123,7 +125,7 @@ export default function StorageMonitorScreen({ backTo }: { backTo?: string } = {
         title="Storage Monitor"
         subtitle="Live server-measured storage"
         accentColor="#2DA8FF"
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx, paddingBottom: 24 }}>
