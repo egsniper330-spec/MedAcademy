@@ -220,7 +220,7 @@ export default function CreateStudentScreen() {
     if (!fullName.trim()) return 'Full name is required.';
     if (!email.trim() && !phone.trim()) return 'At least one of Email or Phone is required.';
     if (email.trim() && !email.includes('@')) return 'Enter a valid email address.';
-    if (!tempPass || tempPass.length < 6) return 'Temporary password must be at least 6 characters.';
+    if (!tempPass || tempPass.length < 8) return 'Temporary password must be at least 8 characters.';
     return null;
   };
 

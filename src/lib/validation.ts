@@ -42,7 +42,7 @@ export function validatePassword(value: string, minLength = 8): string | null {
 
 export function validatePasswordSimple(value: string): string | null {
   if (!value) return t('validation.passwordRequired');
-  if (value.length < 6) return t('validation.passwordMin', { min: 6 });
+  if (value.length < 8) return t('validation.passwordMin', { min: 8 });
   return null;
 }
 

@@ -79,103 +79,14 @@ export function getLookupMethod(identifier: string): string {
  * directly before login would be unauthorized.
  */
 export async function resolveEmailFromIdentifier(identifier: string): Promise<string | null> {
-  const type = detectIdentifierType(identifier);
-
-  if (type === 'email') return identifier.trim().toLowerCase();
-
-  if (type === 'user_id') {
-    // user_id lookup also needs to bypass RLS — use service-level RPC
-    const { data } = await backendClient
-      .rpc('get_email_by_phone', { p_phone: identifier.trim() });
-    // user_id is not a phone; fall back to direct query (runs as anon — may fail,
-    // but user_id sign-in is admin-only so user is already authenticated)
-    if (data) return data;
-    // Direct query fallback (authenticated context only)
-    const { data: row } = await backendClient
-      .from('profiles')
-      .select('email')
-      .eq('id', identifier.trim())
-      .maybeSingle();
-    return row?.email ?? null;
-  }
-
-  if (type === 'phone') {
-    // ── CRITICAL: do NOT query profiles directly here ────────────────────────
-    // All profiles SELECT policies are `TO authenticated` only.
-    // This function is called BEFORE sign-in, so the client is `anon`.
-    // Direct table query returns 0 rows → null → "No account found".
-    //
-    // Solution: call get_email_by_phone() which is SECURITY DEFINER
-    // and explicitly GRANTed to anon, so it bypasses RLS safely.
-    //
-    // IMPORTANT: always call the RPC even when normalizePhoneE164 returns null.
-    // The RPC has a raw-phone fallback (v69) that matches profiles.phone directly,
-    // so non-Egyptian / test / short numbers are still found.
-    // Passing e164 (when available) gets the fastest path; falling back to raw
-    // input still works because the RPC tries both.
-    const e164 = normalizePhoneE164(identifier.trim());
-    const lookupPhone = e164 ?? identifier.trim();   // never skip the RPC call
-    const { data, error } = await backendClient
-      .rpc('get_email_by_phone', { p_phone: lookupPhone });
-    if (error) {
-      // Re-throw network-level errors so the sign-in handler can show the real
-      // message ("Network request failed") instead of the misleading
-      // "No account found for this email or phone number".
-      //
-      // A network/transport error has no HTTP status and no PGRST error code.
-      // backendClient-js wraps XHR/fetch failures as:
-      //   { message: "Network request failed" | "Failed to fetch" | ..., code: undefined }
-      // Application errors from PostgREST have numeric HTTP status codes and
-      // PGRST-prefixed error codes (e.g. "PGRST116", "42501").
-      // RPC-not-found returns HTTP 404 with code "PGRST202".
-      //
-      // Detection logic:
-      //   - message contains known network-failure strings  → network error → throw
-      //   - error has no code AND no HTTP status            → fetch failed  → throw
-      //   - error has a PGRST code or numeric HTTP status   → app error     → swallow (return null)
-      // ── MAINTENANCE: expected control flow, never a red console error ──
-      // The sign-in identifier lookup legitimately receives 503
-      // maintenance_mode while the gate is up (the PHP route is now exempt
-      // server-side; old deployed builds may still return it). Classify via
-      // the single typed classifier, surface the network-style error path the
-      // sign-in handler already renders cleanly, and stay SILENT in console.
-      if (isMaintenanceError(error)) {
-        throw error;
-      }
-      console.error('[resolveEmailFromIdentifier] RPC error:', error.message, '| code:', error.code);
-      const msg = error.message?.toLowerCase() ?? '';
-      const isNetworkMessage =
-        msg.includes('network') ||
-        msg.includes('failed to fetch') ||
-        msg.includes('timeout') ||
-        msg.includes('connection') ||
-        msg.includes('network request failed');
-      const hasPgrstCode =
-        error.code !== undefined &&
-        error.code !== null &&
-        (String(error.code).startsWith('PGRST') || /^\d{3}$/.test(String(error.code)));
-      const isNetworkError = isNetworkMessage || !hasPgrstCode;
-      if (isNetworkError) throw error;
-      return null;
-    }
-    return data ?? null;
-  }
-
-  // ── 'name' fallback: try phone lookup in case short/unusual number slipped
-  // through detectIdentifierType (e.g. digits-only string shorter than the phone
-  // regex threshold, or an unexpected format). This is a best-effort safety net.
-  if (type === 'name') {
-    const rawTrimmed = identifier.trim();
-    // Only attempt if the string looks like it could be a phone (digits only / + prefix)
-    if (/^[\+]?[0-9]+$/.test(rawTrimmed)) {
-      const e164 = normalizePhoneE164(rawTrimmed);
-      const lookupPhone = e164 ?? rawTrimmed;
-      const { data } = await backendClient
-        .rpc('get_email_by_phone', { p_phone: lookupPhone });
-      if (data) return data;
-    }
-    return null;
-  }
-
-  return null;
+  // SECURITY (S4): the app no longer asks the server to turn a phone number or user id into
+  // an e-mail address before sign-in (that public lookup leaked addresses). The identifier is
+  // sent as typed and the server resolves the account during sign-in and the pre-login device
+  // check, with the same generic answers for unknown accounts. The name kept for call sites.
+  const trimmed = identifier.trim();
+  if (!trimmed) return null;
+  const type = detectIdentifierType(trimmed);
+  if (type === 'email') return trimmed.toLowerCase();
+  if (type === 'phone') return normalizePhoneE164(trimmed) ?? trimmed;
+  return trimmed;
 }
