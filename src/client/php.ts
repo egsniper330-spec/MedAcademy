@@ -1308,6 +1308,7 @@ const EDGE_FUNCTION_MAP: Record<string, string> = {
   'student-operations':     '/student-operations',
   'student-bulk-action':    '/students/bulk-action',
   'system-health':          '/system-health',
+  'watermark-service-health': '/admin/system/watermark-service',
   'system-diagnostics':     '/admin/system/diagnostics',
   'system-diagnostics-one': '/admin/system/diagnostics/{id}',
   'get-maintenance-status': '/maintenance',
