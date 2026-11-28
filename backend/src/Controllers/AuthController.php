@@ -24,7 +24,7 @@ final class AuthController
     public function register(Request $request): array
     {
         $v = Validator::make($request->json(), [
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
         ]);
         $v->throwIfInvalid();
         return $this->auth->register($request, $request->json());

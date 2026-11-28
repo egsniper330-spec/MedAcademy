@@ -111,8 +111,12 @@ final class RpcController
         $lookups = array_values(array_unique(array_filter([$e164, $phone])));
         $ph = implode(',', array_fill(0, count($lookups), '?'));
 
-        $row = Database::instance()->row(
-            "SELECT u.email
+        // Per-target ceiling on top of the per-IP one: one phone number cannot be probed
+        // from many addresses.
+        RateLimitService::forKey('identifier_lookup_target', hash('sha256', (string) ($e164 ?? $phone)), 12, 600);
+
+        $found = Database::instance()->row(
+            "SELECT u.id
                FROM users u
                JOIN profiles p ON p.id = u.id
               WHERE (u.phone IN ({$ph}) OR p.phone_e164 IN ({$ph}) OR p.phone IN ({$ph}))
@@ -120,11 +124,12 @@ final class RpcController
               LIMIT 1",
             array_merge($lookups, $lookups, $lookups)
         );
+        // SECURITY (S4): this public endpoint used to return the account's e-mail. It now
+        // only answers "an account exists" and echoes back the identifier the caller already
+        // typed. Older app builds pass that value to /auth/login as the "email", and login
+        // resolves phones server-side, so they keep working without the address being exposed.
+        $row = $found !== null ? ['email' => ($e164 ?? $phone)] : null;
 
-        // Original RPC RETURNS TEXT — a bare email string (or null), not an
-        // object. The frontend reads the RPC result directly as the email
-        // (`data ?? null`). Response::json exits; the return is unreachable
-        // but keeps the array return type.
         Response::json($row['email'] ?? null);
         return [];
     }

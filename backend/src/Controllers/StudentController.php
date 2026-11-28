@@ -69,8 +69,8 @@ final class StudentController
                 throw new ApiException(422, 'full_name is required');
             }
             $password = (string) ($body['password'] ?? '');
-            if (strlen($password) < 6) {
-                throw new ApiException(422, 'Password must be at least 6 characters');
+            if (strlen($password) < 8) {
+                throw new ApiException(422, 'Password must be at least 8 characters');
             }
             $email = trim((string) ($body['email'] ?? ''));
             $phone = trim((string) ($body['phone'] ?? ''));

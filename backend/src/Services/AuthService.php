@@ -58,8 +58,8 @@ final class AuthService
         if ($email === '' && $phone === '') {
             throw new ApiException(422, 'An email or phone number is required');
         }
-        if (strlen($password) < 6) {
-            throw new ApiException(422, 'Password must be at least 6 characters');
+        if (strlen($password) < 8) {
+            throw new ApiException(422, 'Password must be at least 8 characters');
         }
         if (!in_array($role, ['student', 'doctor'], true)) {
             throw new ApiException(422, 'Invalid role for self-registration');
@@ -398,8 +398,8 @@ final class AuthService
         );
         $token = (string) ($data['token'] ?? '');
         $password = (string) ($data['password'] ?? '');
-        if (strlen($password) < 6) {
-            throw new ApiException(422, 'Password must be at least 6 characters');
+        if (strlen($password) < 8) {
+            throw new ApiException(422, 'Password must be at least 8 characters');
         }
         $db = Database::instance();
         $row = $db->row(
@@ -443,8 +443,8 @@ final class AuthService
         );
         $current = (string) ($data['current_password'] ?? '');
         $new = (string) ($data['new_password'] ?? '');
-        if (strlen($new) < 6) {
-            throw new ApiException(422, 'New password must be at least 6 characters');
+        if (strlen($new) < 8) {
+            throw new ApiException(422, 'New password must be at least 8 characters');
         }
 
         // The original Supabase change-password flow is session-authenticated:
@@ -542,6 +542,25 @@ final class AuthService
     // -----------------------------------------------------------------------
     // Identifier resolution (get_email_by_phone / lookup_user_by_identifier)
     // -----------------------------------------------------------------------
+    /** E.164 normalisation (same rules as the old get_email_by_phone path). */
+    public static function normalizePhoneE164(string $phone): ?string
+    {
+        $raw = preg_replace('/[\s\-()]/', '', $phone);
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+        if (preg_match('/^\+[1-9]\d{6,14}$/', $raw)) {
+            return $raw;
+        }
+        if (preg_match('/^00([1-9]\d{6,14})$/', $raw, $m)) {
+            return '+' . $m[1];
+        }
+        if (preg_match('/^0([1-9]\d{9})$/', $raw, $m) || preg_match('/^([1-9]\d{9})$/', $raw, $m)) {
+            return '+20' . $m[1];
+        }
+        return null;
+    }
+
     public function resolveIdentifier(string $identifier): ?array
     {
         $identifier = trim($identifier);
@@ -574,6 +593,22 @@ final class AuthService
               LIMIT 1",
             [$email, $identifier, $email, $identifier, $identifier]
         );
+        if ($row === null && !str_contains($identifier, '@')) {
+            // The app no longer resolves phone -> email before sign-in, so accept any
+            // phone format here (01012345678, 0020..., +20...) and match the E.164 form.
+            $e164 = self::normalizePhoneE164($identifier);
+            if ($e164 !== null && $e164 !== $identifier) {
+                $row = $db->row(
+                    "SELECT u.id, u.email, u.phone, u.encrypted_password,
+                            p.role, p.status, p.security_version, p.email AS profile_email
+                       FROM users u
+                       JOIN profiles p ON p.id = u.id
+                      WHERE u.phone = ? OR p.phone_e164 = ? OR p.phone = ?
+                      LIMIT 1",
+                    [$e164, $e164, $e164]
+                );
+            }
+        }
         return $row;
     }
 
@@ -587,7 +622,9 @@ final class AuthService
         if ($account === null) {
             return ['found' => false];
         }
-        return ['found' => true, 'email' => $account['email']];
+        // The e-mail is never returned: this endpoint is public, so it would map any
+        // phone number or public id to an address. Sign-in resolves the account itself.
+        return ['found' => true];
     }
 
     // -----------------------------------------------------------------------
