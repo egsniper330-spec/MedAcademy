@@ -31,7 +31,7 @@ import { neuColors, neuFlatStyle, useLayout, safeBottom, mutedTextStyle } from '
 import { displayPhoneNational } from '@/lib/phone';
 import { getPublicEmail, getAllUsers, updateUserStatus, promoteToDoctor, promoteToAdmin,
   demoteDoctor, demoteAdminToStudent, trashUser, undoTrash, bulkUserOps,
-  enableUnlimitedDevices, disableUnlimitedDevices, getLoginHistory,
+  enableUnlimitedDevices, disableUnlimitedDevices, getLoginHistory, searchUsers,
 } from '@/lib/api';
 import { backendClient } from '@/client/backendClient';
 import { useDebounce } from '@/lib/useDebounce';
@@ -176,9 +176,10 @@ export default function SAUsers() {
     if (!trimmed) { loadData(); return; }
     setSearching(true);
     try {
-      const { data } = await backendClient.rpc('lookup_user_by_identifier', { p_identifier: trimmed });
+      // searchUsers unwraps the PHP envelope ({ users: [...] }) into an array; the raw rpc result crashed this screen.
+      const data = await searchUsers(trimmed);
       const role = activeTab === 'all' ? undefined : activeTab;
-      setUsers(role ? (data ?? []).filter((u: any) => u.role === role) : (data ?? []));
+      setUsers(role ? data.filter((u: any) => u.role === role) : data);
     } catch (_) {}
     setSearching(false);
     setLoading(false);
