@@ -2837,6 +2837,33 @@ export async function getSuperAdminStats() {
     backendClient.from('credits_summary').select('*').single(),
   ]);
 
+  // The device_stats / credits_summary views answer with an EMPTY list on the live
+  // server (verified: HTTP 200, body []), which used to show 0 devices / 0 credits.
+  // When a view gives no row, compute the same totals from the base tables.
+  let deviceRow: any = devices.data;
+  if (!deviceRow) {
+    try {
+      const [{ count: deviceCount }, { data: deviceUsers }] = await Promise.all([
+        backendClient.from('devices').select('id', { count: 'exact', head: true }),
+        backendClient.from('devices').select('user_id').limit(5000),
+      ]);
+      deviceRow = {
+        total_devices: deviceCount ?? 0,
+        users_with_devices: new Set(((deviceUsers as any[]) ?? []).map(d => d.user_id)).size,
+      };
+    } catch { deviceRow = null; }
+  }
+  let creditRow: any = credits.data;
+  if (!creditRow) {
+    try {
+      const { data: creditRows } = await backendClient.from('credits').select('allocated, consumed').limit(5000);
+      const rows = (creditRows as any[]) ?? [];
+      const allocated = rows.reduce((s, r) => s + Number(r.allocated ?? 0), 0);
+      const consumed = rows.reduce((s, r) => s + Number(r.consumed ?? 0), 0);
+      creditRow = { total_credits: allocated, used_credits: consumed, remaining_credits: allocated - consumed };
+    } catch { creditRow = null; }
+  }
+
   const totalUsers = (students.count ?? 0) + (doctors.count ?? 0) + (admins.count ?? 0) + (superAdmins.count ?? 0);
   return {
     totalStudents:    students.count ?? 0,
@@ -2850,11 +2877,11 @@ export async function getSuperAdminStats() {
     publishedCourses:  publishedCourses.count ?? 0,
     draftCourses:      draftCourses.count ?? 0,
     totalCourses:      (publishedCourses.count ?? 0) + (draftCourses.count ?? 0),
-    totalDevices:      (devices.data as any)?.total_devices ?? 0,
-    usersWithDevices:  (devices.data as any)?.users_with_devices ?? 0,
-    totalCredits:      Number((credits.data as any)?.total_credits ?? 0),
-    usedCredits:       Number((credits.data as any)?.used_credits ?? 0),
-    remainingCredits:  Number((credits.data as any)?.remaining_credits ?? 0),
+    totalDevices:      deviceRow?.total_devices ?? 0,
+    usersWithDevices:  deviceRow?.users_with_devices ?? 0,
+    totalCredits:      Number(creditRow?.total_credits ?? 0),
+    usedCredits:       Number(creditRow?.used_credits ?? 0),
+    remainingCredits:  Number(creditRow?.remaining_credits ?? 0),
   };
 }
 

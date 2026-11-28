@@ -13,7 +13,7 @@ import {
   getAllUsers, updateUserStatus, setUserRole, deleteUser, createManagedUser,
   getUniversities, getFaculties, getAcademicLevels,
   getLoginHistory, enableUnlimitedDevices, disableUnlimitedDevices,
-  trashUser, undoTrash, bulkUserOps,
+  trashUser, undoTrash, bulkUserOps, searchUsers,
 } from '@/lib/api';
 import { backendClient } from '@/client/backendClient';
 import { NeuCard } from '@/components/NeuCard';
@@ -326,8 +326,8 @@ export default function AdminUsers() {
     if (!trimmed) { loadData(); return; }
     setSearching(true);
     try {
-      const { data } = await backendClient.rpc('lookup_user_by_identifier', { p_identifier: trimmed });
-      let results: any[] = data ?? [];
+      // searchUsers unwraps the PHP envelope ({ users: [...] }) into an array; the raw rpc result crashed this screen.
+      let results: any[] = await searchUsers(trimmed);
       if (roleFilter) results = results.filter(u => u.role === roleFilter);
       if (statusFilter) results = results.filter(u => u.status === statusFilter);
       setUsers(results);
