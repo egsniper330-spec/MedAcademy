@@ -1,7 +1,7 @@
 import { HubScreen } from '@/components/HubScreen';
 import {
   Users, UserCog, Smartphone, HeartHandshake, Upload, Trash2, BookOpen, GraduationCap, UserPlus, BarChart2,
-  Layers, HardDrive, ShieldAlert, ShieldCheck, ShieldX, AlertOctagon, AlertTriangle, Shield, Database, HeartPulse, Activity, Wrench, FileLock2,
+  Layers, HardDrive, ShieldAlert, ShieldCheck, ShieldX, AlertOctagon, AlertTriangle, Shield, Database, HeartPulse, Activity, Wrench, FileLock2, Lock,
 } from 'lucide-react-native';
 
 export default function SASecurity() {
@@ -25,6 +25,7 @@ export default function SASecurity() {
         ] },
         { title: 'System', items: [
           { icon: HeartPulse, label: 'System Health',      description: 'Server and service status', color: '#DC2626', path: '/health' },
+          { icon: Lock,       label: 'Two-step verification', description: 'Authenticator app for your account', color: '#2563EB', path: '/mfa-setup' },
           { icon: FileLock2,  label: 'Watermark Service',  description: 'VPS, watermark engine & worker status', color: '#0EA5E9', path: '/watermark-service' },
           { icon: Activity,   label: 'System Diagnostics', description: 'Database, DRM, email & storage health', color: '#059669', path: '/system-providers' },
           { icon: Wrench,     label: 'Maintenance',        description: 'Enable / disable platform maintenance', color: '#DC2626', path: '/maintenance' },
