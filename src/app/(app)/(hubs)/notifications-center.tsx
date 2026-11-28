@@ -1,3 +1,4 @@
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, useColorScheme, RefreshControl,
@@ -28,6 +29,7 @@ const TARGET_TYPES = [
 const ROLES = ['student','doctor','admin'];
 
 export default function NotificationsCenterScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-reports');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
@@ -84,7 +86,7 @@ export default function NotificationsCenterScreen({ backTo }: { backTo?: string 
         title="Notification Center"
         subtitle="Send messages to users"
         accentColor="#D97706"
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx }}>

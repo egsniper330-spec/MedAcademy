@@ -4,6 +4,7 @@
  * Configure screenshot policy, recording policy, strike actions,
  * violation limit, warning message, auto-logout/suspend toggles.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import {
   View, Text, useColorScheme, Pressable, TextInput, Switch, ActivityIndicator } from 'react-native';
@@ -102,6 +103,7 @@ function ActionPicker({ label, value, options, optionLabels, onChange, isDark }:
 }
 
 export default function ContentProtectionPolicyScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-platform');
   const isDark = useColorScheme() === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
   const layout = useLayout();
@@ -160,7 +162,7 @@ export default function ContentProtectionPolicyScreen({ backTo }: { backTo?: str
         title="Content Protection"
         subtitle="Configure screenshot & recording policies"
         showBack
-        backFallback={backTo ?? '/sa-content'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ padding: layout.screenPx, gap: 16 }}>

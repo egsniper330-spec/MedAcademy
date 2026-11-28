@@ -1,136 +1,31 @@
-/**
- * sa-platform.tsx — Super Admin Platform Management hub
- * ALL platform sub-pages exposed in logical groups with badges.
- * Nothing hidden. Every route is directly clickable from this screen.
- */
-import { useState } from 'react';
-import { View, Text, ScrollView, Pressable, useColorScheme } from 'react-native';
-import { useRouter } from 'expo-router';
-import type { RelativePathString } from 'expo-router';
-import {
-  Activity, Flag, Paintbrush, Wrench, Settings, Layers, Video, Coins,
-  GraduationCap, Smartphone, UserPlus, ChevronRight,
-  FileText, Megaphone, ShieldAlert, ShieldCheck,
-  ShieldX, AlertOctagon, Trash2, Lock, Eye, HeartPulse,
-  MonitorDot, HardDrive, Shield, UserCog, HeartHandshake,
-  Upload, Database, SquareCode, Globe,
-} from 'lucide-react-native';
-import { PageHeader } from '@/components/PageHeader';
-import { neuColors, neuFlatStyle, neuPressedStyle, useLayout, safeBottom, mutedTextStyle } from '@/lib/neu';
-import Bell from '@/components/Bell';
-
-// ── Nav item with neumorphic press ─────────────────────────────────────────
-function NavItem({
-  icon: Icon, label, description, color, path, badge, c, isDark,
-}: {
-  icon: React.ElementType; label: string; description: string;
-  color: string; path: string; badge?: string;
-  c: typeof neuColors.light; isDark: boolean;
-}) {
-  const router = useRouter();
-  const [pressed, setPressed] = useState(false);
-  return (
-    <Pressable
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      onPress={() => router.push(path as RelativePathString)}
-    >
-      <View style={[
-        pressed ? neuPressedStyle(isDark) : neuFlatStyle(isDark),
-        { borderRadius: 16, marginBottom: 10, padding: 15, flexDirection: 'row', alignItems: 'center' },
-      ]}>
-        <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: `${color}1A`, alignItems: 'center', justifyContent: 'center', marginRight: 13 }}>
-          <Icon size={20} color={color} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: c.text }}>{label}</Text>
-            {badge && (
-              <View style={{ backgroundColor: `${color}22`, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
-                <Text style={{ fontSize: 10, fontWeight: '800', color }}>{badge}</Text>
-              </View>
-            )}
-          </View>
-          <Text style={{ fontSize: 12, ...mutedTextStyle(c, 0.48), marginTop: 2 }}>{description}</Text>
-        </View>
-        <ChevronRight size={15} color={`${c.text}35`} />
-      </View>
-    </Pressable>
-  );
-}
-
-function SectionLabel({ title, c }: { title: string; c: typeof neuColors.light }) {
-  return (
-    <Text style={{ fontSize: 11, fontWeight: '800', ...mutedTextStyle(c, 0.38), textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 10, marginTop: 18 }}>
-      {title}
-    </Text>
-  );
-}
+import { HubScreen } from '@/components/HubScreen';
+import { Paintbrush, FileText, Flag, Eye, Lock, CloudUpload, Globe, User, ShieldCheck } from 'lucide-react-native';
 
 export default function SAPlatform() {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-  const c = isDark ? neuColors.dark : neuColors.light;
-  const layout = useLayout();
-
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.base }} contentContainerStyle={{ paddingBottom: layout.roleTabsBottom() }}>
-      {/* PageHeader sits OUTSIDE the inner padding view so it can own its own horizontal padding */}
-      <PageHeader title="Platform" subtitle="All settings & integrations" accentColor="#6B7280" rightAction={<Bell />} />
-
-      <View style={{ paddingHorizontal: layout.screenPx }}>
-
-        {/* ── Appearance & Content ─────────────────────────────────────── */}
-        <SectionLabel title="Appearance & Content" c={c} />
-        <NavItem icon={Paintbrush}  label="Branding"           description="Logo, colours, platform identity"          color="#7C3AED" path="/branding"           c={c} isDark={isDark} />
-        <NavItem icon={FileText}    label="CMS Pages"          description="Static content and landing pages"          color="#16A34A" path="/sa-cms"                 c={c} isDark={isDark} />
-
-        {/* ── Feature Control ──────────────────────────────────────────── */}
-        <SectionLabel title="Feature Control" c={c} />
-        <NavItem icon={Flag}        label="Feature Flags"      description="Enable / disable platform capabilities"     color="#D97706" path="/feature-flags"      c={c} isDark={isDark} />
-        <NavItem icon={Wrench}      label="Maintenance Mode"   description="Enable / disable platform maintenance"     color="#DC2626" path="/maintenance"         c={c} isDark={isDark} />
-
-        {/* ── Integrations ─────────────────────────────────────────────── */}
-        <SectionLabel title="Integrations" c={c} />
-                <NavItem icon={Globe}       label="Support Contact"    description="Contact methods shown on the blocked screen" color="#7C3AED" path="/sa-support-settings"   c={c} isDark={isDark} />
-        <NavItem icon={Activity}    label="System Diagnostics" description="Database, DRM, email & storage health"     color="#059669" path="/sa-system-providers"      c={c} isDark={isDark} />
-        <NavItem icon={Video}       label="Video Providers"    description="CDN and video platform settings"          color="#7C3AED" path="/video-providers"     c={c} isDark={isDark} />
-        <NavItem icon={Coins}       label="Currency Settings"  description="Platform default currency"                color="#D97706" path="/sa-currency"             c={c} isDark={isDark} />
-
-        {/* ── Content Protection ───────────────────────────────────────── */}
-        <SectionLabel title="Content Protection" c={c} />
-        <NavItem icon={Eye}         label="Watermark / DRM"    description="Screenshot & recording prevention"        color="#DC2626" path="/sa-content-protection"  c={c} isDark={isDark} badge="DRM" />
-        <NavItem icon={Settings}    label="Video Settings"     description="Player config, quality & encoding"        color="#6B7280" path="/sa-video-settings"            c={c} isDark={isDark} />
-        <NavItem icon={HardDrive}   label="Storage"            description="Bucket usage, cleanup & monitoring"       color="#2DA8FF" path="/sa-storage"                  c={c} isDark={isDark} />
-
-        {/* ── Security ─────────────────────────────────────────────────── */}
-        <SectionLabel title="Security" c={c} />
-        <NavItem icon={ShieldAlert} label="Security Dashboard"  description="Login attempts, threats & alerts"        color="#EF4444" path="/sec-dashboard"       c={c} isDark={isDark} />
-        <NavItem icon={ShieldCheck} label="Security Policies"   description="Threat response policies & VPN whitelist"    color="#DC2626" path="/sec-policies"        c={c} isDark={isDark} />
-        <NavItem icon={ShieldX}     label="Security Diagnostics" description="Detailed security event logs"          color="#9B1C1C" path="/sec-diag"            c={c} isDark={isDark} />
-        <NavItem icon={AlertOctagon} label="Violation Management" description="Policy violations and offences"       color="#D97706" path="/violation-management" c={c} isDark={isDark} />
-
-        {/* ── User Management ──────────────────────────────────────────── */}
-        <SectionLabel title="User Management" c={c} />
-        <NavItem icon={UserCog}       label="Admin Management"  description="Super-admin and admin accounts"          color="#EF4444" path="/sa-admin-management"  c={c} isDark={isDark} />
-        <NavItem icon={HeartHandshake} label="Impersonation"   description="Log in as any user for debugging"        color="#2DA8FF" path="/impersonation"       c={c} isDark={isDark} />
-        <NavItem icon={Smartphone}    label="Device Management" description="User device limits & revocation"        color="#16A34A" path="/sa-devices"              c={c} isDark={isDark} />
-
-        {/* ── Academic & Operations ────────────────────────────────────── */}
-        <SectionLabel title="Academic & Operations" c={c} />
-        <NavItem icon={GraduationCap} label="Academic Structure" description="Universities, faculties, levels"        color="#2DA8FF" path="/sa-academic"             c={c} isDark={isDark} />
-        <NavItem icon={UserPlus}      label="Enrollment Manager" description="Manual course enrollments"             color="#0EA5E9" path="/sa-enrollment-manager"    c={c} isDark={isDark} />
-        <NavItem icon={Megaphone}     label="Notifications"      description="Broadcast & send platform messages"    color="#D97706" path="/sa-notifications-center"  c={c} isDark={isDark} />
-        <NavItem icon={Upload}        label="Bulk Import"        description="Import users and course data"          color="#16A34A" path="/sa-bulk-import"           c={c} isDark={isDark} />
-        <NavItem icon={Database}      label="DB Audit"           description="Low-level database audit trail"        color="#D97706" path="/sa-db-audit"              c={c} isDark={isDark} />
-
-        {/* ── Cleanup ──────────────────────────────────────────────────── */}
-        <SectionLabel title="Cleanup & Permissions" c={c} />
-        <NavItem icon={Trash2}        label="Trash Bin"          description="Restore or permanently delete items"   color="#DC2626" path="/trash-bin"           c={c} isDark={isDark} />
-        <NavItem icon={Lock}          label="Delete Permissions" description="Control what data can be deleted"      color="#9B1C1C" path="/delete-permissions"   c={c} isDark={isDark} />
-
-        <View style={{ height: 32 }} />
-      </View>
-    </ScrollView>
+    <HubScreen
+      title="Platform Settings"
+      subtitle="Branding, pages, protection & app"
+      accentColor="#6B7280"
+      sections={[
+        { title: 'Appearance & Content', items: [
+          { icon: Paintbrush, label: 'Branding',  description: 'Logo, colours, platform identity', color: '#7C3AED', path: '/branding' },
+          { icon: FileText,   label: 'CMS Pages', description: 'Static content and landing pages', color: '#16A34A', path: '/cms' },
+        ] },
+        { title: 'Features & Protection', items: [
+          { icon: Flag,  label: 'Feature Flags',      description: 'Enable / disable platform capabilities', color: '#D97706', path: '/feature-flags' },
+          { icon: Eye,   label: 'Content Protection', description: 'Watermark, screenshot & recording prevention', color: '#DC2626', path: '/content-protection', badge: 'DRM' },
+          { icon: Lock,  label: 'Delete Permissions', description: 'Control what data can be deleted', color: '#9B1C1C', path: '/delete-permissions' },
+        ] },
+        { title: 'App & Support', items: [
+          { icon: CloudUpload, label: 'App Updates',     description: 'Publish and manage app versions', color: '#0EA5E9', path: '/app-updates' },
+          { icon: Globe,       label: 'Support Contact', description: 'Contact methods shown on the blocked screen', color: '#7C3AED', path: '/sa-support-settings' },
+        ] },
+        { title: 'My Account', items: [
+          { icon: User,        label: 'Edit Profile', description: 'Your name, photo and details', color: '#7C3AED', path: '/edit-profile' },
+          { icon: ShieldCheck, label: 'My Security',  description: 'Password and sign-in security', color: '#DC2626', path: '/security' },
+        ] },
+      ]}
+    />
   );
 }

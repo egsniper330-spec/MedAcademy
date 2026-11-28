@@ -308,7 +308,7 @@ export default function SecurityDashboard() {
         {riskyDevices.length === 0 ? (
           <View style={[flat, { borderRadius: layout.cardRadius, padding: layout.cardPx * 1.5, alignItems: 'center', gap: layout.pad.sm }]}>
             <ShieldCheck size={Math.round(layout.touchTarget * 0.72)} color="#22C55E" />
-            <Text style={{ fontSize: layout.bodySize, color: `${c.text}77` }}>No risky devices detected</Text>
+            <Text style={{ fontSize: layout.bodySize, color: `${c.text}77` }}>No risky devices found (only events linked to a device are scored)</Text>
           </View>
         ) : (
           riskyDevices.map((dev) => (
@@ -368,7 +368,7 @@ export default function SecurityDashboard() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: layout.pad.sm }}>
           <TrendingUp size={layout.bodySize + 2} color={c.primary} />
           <Text style={{ fontSize: layout.bodySize + 2, fontWeight: '700', color: c.text }}>
-            Recent Events ({recentEvents.length})
+            Latest {recentEvents.length} events{stats && stats.total_events > recentEvents.length ? ` (of ${stats.total_events})` : ''}
           </Text>
         </View>
         {recentEvents.slice(0, 20).map((evt) => {

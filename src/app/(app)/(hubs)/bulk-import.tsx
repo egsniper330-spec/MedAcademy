@@ -3,6 +3,7 @@
  * Parses CSV, validates rows, then calls createManagedUser for each.
  * Generates a detailed import report.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useState, useCallback } from 'react';
 import {
   View, Text, useColorScheme, Pressable, ActivityIndicator, TextInput } from 'react-native';
@@ -86,6 +87,7 @@ function parseCSV(text: string): string[][] {
 }
 
 export default function BulkImportScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-people');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c    = isDark ? neuColors.dark : neuColors.light;
@@ -213,7 +215,7 @@ export default function BulkImportScreen({ backTo }: { backTo?: string } = {}) {
         title="Bulk Import"
         subtitle="Import users from CSV"
         accentColor={c.primary}
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ padding: layout.screenPx }}>

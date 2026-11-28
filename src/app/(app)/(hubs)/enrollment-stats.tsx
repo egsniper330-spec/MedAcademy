@@ -22,6 +22,7 @@
  * hub; both roles read platform-wide analytics elsewhere, so the route adds no
  * new scope.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, Pressable, TextInput, ActivityIndicator,
@@ -71,7 +72,8 @@ const PER_PAGE = clampPerPage(20);
  * the admin dashboard for /enrollment-stats, the analytics hub for the Super
  * Admin wrapper. The screen itself is identical for both roles.
  */
-export default function EnrollmentStatsScreen({ backTo = '/admin-overview' }: { backTo?: string } = {}) {
+export default function EnrollmentStatsScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-learning');
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const c = isDark ? neuColors.dark : neuColors.light;
@@ -300,7 +302,7 @@ export default function EnrollmentStatsScreen({ backTo = '/admin-overview' }: { 
           title={t('enrollmentStats.title')}
           subtitle={t('enrollmentStats.subtitle')}
           accentColor={c.primary}
-          backFallback={backTo}
+          backFallback={backTo ?? fallbackBack}
           rightAction={
             <Pressable
               onPress={() => { void onRefresh(); }}

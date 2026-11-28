@@ -133,7 +133,7 @@ ok(/backBehavior="history"/.test(iosShell), 'iOS tab navigator back follows real
 
 console.log('── 6. Route identity unchanged (drawer paths still resolve) ──');
 // Spot-check the routes named in the bug report + drawer: same file names exist at (hubs) level → same URLs.
-for (const route of ['sa-devices', 'sa-audit', 'sa-content', 'notifications-center', 'global-search']) {
+for (const route of ['sa-devices', 'sa-audit', 'sa-learning', 'notifications-center', 'global-search']) {
   ok(fs.existsSync(path.join(HUBS, route + '.tsx')), `/${route} still resolves (now as a hubs Stack screen)`);
 }
 // Visible tabs untouched in role groups.
@@ -175,7 +175,7 @@ for (const kept of ['Reports"', 'Export Center', 'Platform Analytics', 'Revenue 
 
 // 7c. The Reports hub must not link configuration screens (same screen,
 // second navigation entry) even under a different label.
-for (const route of ['/violation-management', '/sec-policies', '/sec-dashboard', '/sec-diag', '/trash-bin', '/delete-permissions', '/impersonation', '/sa-bulk-import', '/sa-db-audit']) {
+for (const route of ['/violation-management', '/sec-policies', '/sec-dashboard', '/sec-diag', '/trash-bin', '/delete-permissions', '/impersonation', '/bulk-import', '/db-audit']) {
   ok(!reportsHub.includes(`path="${route}"`), `Reports hub has no second entry pointing at ${route}`);
 }
 // Security Dashboard is monitoring, but Platform owns it (already linked there);

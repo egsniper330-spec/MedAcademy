@@ -193,37 +193,30 @@ function getNavSections(
     {
       title: t('nav.dashboard'),
       items: [
-        { icon: LayoutDashboard, label: t('nav.overview'),      path: '/sa-overview',  color: c.primary },
-        { icon: Activity,        label: t('nav.analytics'),     path: '/sa-analytics', color: '#16A34A' },
-        { icon: Users,           label: t('nav.allUsers'),     path: '/sa-users',     color: c.primary },
+        { icon: LayoutDashboard, label: t('nav.overview'),     path: '/sa-overview',    color: c.primary },
+        { icon: Activity,        label: t('nav.analytics'),    path: '/sa-analytics',   color: '#16A34A' },
+        { icon: Search,          label: t('nav.globalSearch'), path: '/global-search',  color: c.primary },
       ],
     },
     {
-      title: t('nav.operations'),
+      title: t('nav.sectionManage'),
       items: [
-        { icon: DollarSign,    label: t('nav.finance'),  path: '/sa-finance',      color: '#16A34A'  },
-        { icon: Ticket,        label: t('nav.redeemCodes'),       path: '/sa-redeem-codes', color: '#7C3AED'  },
-        { icon: Video,         label: t('nav.contentMedia'),    path: '/sa-content',      color: '#7C3AED'  },
-        { icon: GraduationCap, label: t('nav.academicStructure'), path: '/sa-academic',     color: '#2DA8FF'  },
+        { icon: Users,         label: t('nav.people'),   path: '/sa-people',   color: '#2DA8FF' },
+        { icon: GraduationCap, label: t('nav.learning'), path: '/sa-learning', color: '#7C3AED' },
+        { icon: DollarSign,    label: t('nav.money'),    path: '/sa-finance',  color: '#16A34A' },
       ],
     },
     {
-      title: t('nav.sectionMonitoring'),
+      title: t('nav.sectionOperate'),
       items: [
-        { icon: HeartPulse,   label: t('nav.systemHealth'),      path: '/health',             color: '#DC2626'  },
-        { icon: ShieldAlert,  label: t('nav.securityDashboard'), path: '/sec-dashboard',      color: '#EF4444'  },
-        { icon: Shield,       label: t('nav.auditTrail'),        path: '/sa-audit',           color: '#DC2626'  },
-        { icon: FileText,     label: t('nav.reportsExport'),   path: '/sa-reports',         color: '#7C3AED'  },
+        { icon: ShieldAlert, label: t('nav.securityMonitoring'), path: '/sa-security', color: '#EF4444' },
+        { icon: FileText,    label: t('nav.reports'),            path: '/sa-reports',  color: '#7C3AED' },
       ],
     },
     {
       title: t('nav.sectionPlatform'),
       items: [
-        { icon: Settings,     label: t('nav.platformSettings'), path: '/sa-platform',       color: '#6B7280'  },
-        { icon: CloudUpload,  label: t('nav.appUpdates'),       path: '/app-updates',       color: '#0EA5E9'  },
-        { icon: Search,       label: t('nav.globalSearch'),     path: '/sa-global-search',  color: c.primary  },
-        { icon: User,         label: t('nav.editProfile'),      path: '/edit-profile',      color: '#7C3AED'  },
-        { icon: Lock,         label: t('nav.mySecurity'),       path: '/security',          color: '#DC2626'  },
+        { icon: Settings, label: t('nav.platformSettings'), path: '/sa-platform', color: '#6B7280' },
       ],
     },
   ];

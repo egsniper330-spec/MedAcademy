@@ -73,16 +73,16 @@ export default function SAAnalytics() {
       title: 'System Health',
       items: [
         { icon: Activity,   label: 'System Health',     description: 'Database, auth, storage status',     color: '#16A34A', path: '/health' },
-        { icon: Database,   label: 'Storage Monitor',   description: 'Bucket usage and file metrics',      color: '#2DA8FF', path: '/sa-storage' },
+        { icon: Database,   label: 'Storage Monitor',   description: 'Bucket usage and file metrics',      color: '#2DA8FF', path: '/storage' },
         { icon: Zap,        label: 'Video Settings',    description: 'Encoding and provider config',       color: '#7C3AED', path: '/sa-video-settings' },
       ],
     },
     {
       title: 'Financial Analytics',
       items: [
-        { icon: TrendingUp,    label: 'Revenue Analytics', description: 'Revenue trends over time',        color: '#16A34A', path: '/sa-revenue-analytics' },
+        { icon: TrendingUp,    label: 'Revenue Analytics', description: 'Revenue trends over time',        color: '#16A34A', path: '/revenue-analytics' },
         { icon: CreditCard,    label: 'Credits',           description: 'Credit management & history',     color: '#7C3AED', path: '/sa-credits' },
-        { icon: AlertTriangle, label: 'Fraud Alerts',      description: 'Suspicious activity & anomalies', color: '#DC2626', path: '/sa-fraud-alerts' },
+        { icon: AlertTriangle, label: 'Fraud Alerts',      description: 'Suspicious activity & anomalies', color: '#DC2626', path: '/fraud-alerts' },
       ],
     },
     {
@@ -90,7 +90,7 @@ export default function SAAnalytics() {
       items: [
         // Two explicitly separate metrics: unique student ACCOUNTS vs actual
         // student↔course enrollments. Same server aggregate, never summed.
-        { icon: GraduationCap, label: 'Enrollment Statistics', description: 'Unique students vs actual enrollments', color: '#7C3AED', path: '/sa-enrollment-stats' },
+        { icon: GraduationCap, label: 'Enrollment Statistics', description: 'Unique students vs actual enrollments', color: '#7C3AED', path: '/enrollment-stats' },
       ],
     },
   ];

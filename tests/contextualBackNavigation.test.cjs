@@ -179,8 +179,8 @@ const tabBar = read('src/components/ResponsiveTabBar.tsx');
 const quickAction = read('src/components/QuickActionBtn.tsx');
 const pageHeader = read('src/components/PageHeader.tsx');
 const saOverview = read('src/app/(app)/(superadmin)/sa-overview.tsx');
-const saContent = read('src/app/(app)/(hubs)/sa-content.tsx');
-const saReports = read('src/app/(app)/(hubs)/sa-reports.tsx');
+const saContent = read('src/components/HubScreen.tsx');
+const saReports = read('src/components/HubScreen.tsx');
 const drOverview = read('src/app/(app)/(doctor)/dr-overview.tsx');
 const studentDash = read('src/app/(app)/(student)/dashboard.tsx');
 const adminOverview = read('src/app/(app)/(admin)/admin-overview.tsx');
@@ -199,7 +199,7 @@ check('PageHeader degrades a menu to Back when no drawer can open',
 check('super admin dashboard stat cards / hub rows mark nested entries',
   (saOverview.match(/markEntryIntent\(path, 'nested'\)/g) || []).length >= 2);
 check('super admin dashboard global-search shortcut marks a nested entry',
-  /markEntryIntent\('\/sa-global-search', 'nested'\)/.test(saOverview));
+  /markEntryIntent\('\/global-search', 'nested'\)/.test(saOverview));
 check('content hub rows mark nested entries',
   /markEntryIntent\(path, 'nested'\)/.test(saContent));
 check('reports hub rows mark nested entries',

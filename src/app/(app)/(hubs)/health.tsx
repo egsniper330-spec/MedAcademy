@@ -24,14 +24,8 @@ interface ServiceHealth {
 }
 
 interface DeletionStats {
-  total: number; completed: number; failed: number; pending: number;
-  orphan_storage: number; orphan_videos: number; orphan_devices: number;
-  recent: Array<{
-    id: string; target_name: string; target_role: string; status: string;
-    verification_passed: boolean; orphan_storage: boolean; orphan_videos: boolean;
-    files_removed: number; videos_removed: number;
-    created_at: string; completed_at: string | null;
-  }>;
+  trashed_users: number; deleted_users: number; blocked_users: number;
+  total_courses: number; total_devices: number;
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -63,35 +57,28 @@ export default function SuperAdminHealth() {
   const [repairing,      setRepairing]      = useState(false);
   const [showRecent,     setShowRecent]     = useState(false);
 
+  // Real checks only: the API server's own /system-health report (database and
+  // storage are tested server-side) plus the round trip time of that call.
+  // The previous hard-coded "Edge Functions" and "Security polling" rows were
+  // always green whatever happened, so they were removed.
   const checkServices = useCallback(async () => {
     const results: ServiceHealth[] = [];
-
-    const dbStart = Date.now();
+    const started = Date.now();
     try {
-      await backendClient.from('profiles').select('id', { count: 'exact', head: true });
-      results.push({ name: 'Database', status: 'healthy', latency: Date.now() - dbStart, icon: Database, color: '#16A34A' });
+      const { data, error } = await backendClient.functions.invoke('system-health', { method: 'GET' });
+      const roundTrip = Date.now() - started;
+      if (error || !data) throw error ?? new Error('empty');
+      const subs = (data as any).subsystems ?? {};
+      results.push({ name: 'API Server', status: (data as any).status === 'ok' ? 'healthy' : 'degraded', latency: roundTrip, icon: Activity, color: '#16A34A' });
+      const icons: Record<string, any> = { database: Database, storage: Server };
+      for (const key of Object.keys(subs)) {
+        const sub = subs[key];
+        const st = sub.status === 'ok' ? 'healthy' : sub.status === 'degraded' ? 'degraded' : 'down';
+        results.push({ name: sub.name ?? key, status: st, latency: typeof sub.latencyMs === 'number' ? sub.latencyMs : undefined, icon: icons[key] ?? Server, color: st === 'healthy' ? '#16A34A' : st === 'degraded' ? '#D97706' : '#DC2626' });
+      }
     } catch {
-      results.push({ name: 'Database', status: 'down', icon: Database, color: '#DC2626' });
+      results.push({ name: 'API Server', status: 'down', icon: Activity, color: '#DC2626' });
     }
-
-    const authStart = Date.now();
-    try {
-      await backendClient.auth.getSession();
-      results.push({ name: 'Authentication', status: 'healthy', latency: Date.now() - authStart, icon: Users, color: '#16A34A' });
-    } catch {
-      results.push({ name: 'Authentication', status: 'down', icon: Users, color: '#DC2626' });
-    }
-
-    const storStart = Date.now();
-    try {
-      await backendClient.storage.listBuckets();
-      results.push({ name: 'Storage', status: 'healthy', latency: Date.now() - storStart, icon: Server, color: '#16A34A' });
-    } catch {
-      results.push({ name: 'Storage', status: 'degraded', icon: Server, color: '#D97706' });
-    }
-
-    results.push({ name: 'Edge Functions', status: 'healthy', latency: 0, icon: Activity, color: '#16A34A' });
-    results.push({ name: 'Security polling', status: 'healthy', latency: 5000, icon: RefreshCw, color: '#16A34A' });
     setServices(results);
   }, []);
 
@@ -113,32 +100,7 @@ export default function SuperAdminHealth() {
 
   const onRefresh = async () => { setRefreshing(true); await loadData(); setRefreshing(false); };
 
-  const handleRepairOrphans = async () => {
-    setRepairing(true);
-    try {
-      // Fetch orphaned records and mark them repaired
-      const { data: orphans } = await backendClient.rpc('get_orphan_deletion_records');
-      if (!orphans || orphans.length === 0) {
-        showToast({ type: 'success', message: 'No orphans found — everything is clean.' });
-        return;
-      }
-      await Promise.all(
-        orphans.map((r: any) => backendClient.rpc('mark_deletion_repaired', { p_record_id: r.id }))
-      );
-      await loadDeletionStats();
-      showToast({ type: 'success', message: `Repaired ${orphans.length} orphan record(s).` });
-    } catch (e) {
-      showToast({ type: 'error', message: logAndParse(e, 'repair.orphans') });
-    } finally {
-      setRepairing(false);
-    }
-  };
-
   const overallHealthy  = services.every(s => s.status === 'healthy');
-  const hasOrphans      = deletionStats
-    ? (deletionStats.orphan_storage + deletionStats.orphan_videos + deletionStats.orphan_devices) > 0
-    : false;
-  const hasFailed       = (deletionStats?.failed ?? 0) > 0;
 
   return (
     <ScrollView
@@ -196,141 +158,33 @@ export default function SuperAdminHealth() {
               </NeuCard>
             ))}
 
-            {/* ── Deletion Health ── */}
+            {/* ── Accounts & Cleanup ──
+                Numbers come straight from /analytics/deletion-stats (profiles by status,
+                permanently deleted courses, registered devices). The old "Deletion Health"
+                block tracked video-deletion jobs from the retired video library; its
+                endpoint no longer exists, so it showed blanks and was removed. */}
             <Text style={{ fontSize: 17, fontWeight: '700', color: c.text, marginTop: 10, marginBottom: 14 }}>
-              Deletion Health
+              Accounts & Cleanup
             </Text>
-
             {deletionStats ? (
-              <>
-                {/* Summary stat tiles */}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-                  {[
-                    { label: 'Total Deletions', value: deletionStats.total,     icon: Trash2,        color: c.primary },
-                    { label: 'Successful',       value: deletionStats.completed, icon: CheckCircle,   color: '#16A34A' },
-                    { label: 'Failed',           value: deletionStats.failed,    icon: XCircle,       color: '#EF4444' },
-                    { label: 'Pending',          value: deletionStats.pending,   icon: Clock,         color: '#D97706' },
-                  ].map(({ label, value, icon: Icon, color }) => (
-                    <NeuCard key={label} style={{ flex: 1, minWidth: 140, alignItems: 'center', padding: 16 }}>
-                      <Icon size={22} color={color} style={{ marginBottom: 6 }} />
-                      <Text style={{ fontSize: 26, fontWeight: '900', color }}>{value}</Text>
-                      <Text style={{ fontSize: 11, ...mutedTextStyle(c, 0.5), marginTop: 4, textAlign: 'center' }}>{label}</Text>
-                    </NeuCard>
-                  ))}
-                </View>
-
-                {/* Orphan tiles */}
-                <Text style={{ fontSize: 14, fontWeight: '600', ...mutedTextStyle(c, 0.6), marginBottom: 10 }}>
-                  Orphan Records
-                </Text>
-                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
-                  {[
-                    { label: 'Orphan Files',   value: deletionStats.orphan_storage, icon: FileX,      color: deletionStats.orphan_storage > 0 ? '#EF4444' : '#16A34A' },
-                    { label: 'Orphan Videos',  value: deletionStats.orphan_videos,  icon: Film,       color: deletionStats.orphan_videos  > 0 ? '#EF4444' : '#16A34A' },
-                    { label: 'Orphan Devices', value: deletionStats.orphan_devices, icon: Smartphone, color: deletionStats.orphan_devices  > 0 ? '#EF4444' : '#16A34A' },
-                  ].map(({ label, value, icon: Icon, color }) => (
-                    <NeuCard key={label} style={{ flex: 1, alignItems: 'center', padding: 14 }}>
-                      <Icon size={20} color={color} style={{ marginBottom: 4 }} />
-                      <Text style={{ fontSize: 22, fontWeight: '800', color }}>{value}</Text>
-                      <Text style={{ fontSize: 10, ...mutedTextStyle(c, 0.5), textAlign: 'center', marginTop: 3 }}>{label}</Text>
-                    </NeuCard>
-                  ))}
-                </View>
-
-                {/* Repair button — shown when orphans or failures exist */}
-                {(hasOrphans || hasFailed) && (
-                  <NeuCard style={{ padding: 16, marginBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#EF444420', alignItems: 'center', justifyContent: 'center' }}>
-                      <AlertTriangle size={22} color="#EF4444" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 14, fontWeight: '700', color: c.text }}>
-                        Orphan Records Detected
-                      </Text>
-                      <Text style={{ fontSize: 12, ...mutedTextStyle(c, 0.5), marginTop: 2 }}>
-                        {deletionStats.orphan_storage + deletionStats.orphan_videos + deletionStats.orphan_devices} record(s) need attention
-                      </Text>
-                    </View>
-                    <NeuButton
-                      label="Repair"
-                      icon={<Wrench size={14} color="#fff" />}
-                      onPress={handleRepairOrphans}
-                      loading={repairing}
-                      variant="danger"
-                      style={{ paddingHorizontal: 14 }}
-                    />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+                {[
+                  { label: 'In Trash',          value: deletionStats.trashed_users, icon: Trash2,      color: '#D97706' },
+                  { label: 'Deleted Accounts',  value: deletionStats.deleted_users, icon: XCircle,     color: '#EF4444' },
+                  { label: 'Blocked Accounts',  value: deletionStats.blocked_users, icon: AlertTriangle, color: '#DC2626' },
+                  { label: 'Deleted Courses',   value: deletionStats.total_courses, icon: FileX,       color: '#7C3AED' },
+                  { label: 'Devices',           value: deletionStats.total_devices, icon: Smartphone,  color: '#16A34A' },
+                ].map(({ label, value, icon: Icon, color }) => (
+                  <NeuCard key={label} style={{ flex: 1, minWidth: 140, alignItems: 'center', padding: 16 }}>
+                    <Icon size={22} color={color} style={{ marginBottom: 6 }} />
+                    <Text style={{ fontSize: 26, fontWeight: '900', color }}>{value}</Text>
+                    <Text style={{ fontSize: 11, ...mutedTextStyle(c, 0.5), marginTop: 4, textAlign: 'center' }}>{label}</Text>
                   </NeuCard>
-                )}
-
-                {/* Recent deletions list */}
-                {(deletionStats.recent ?? []).length > 0 && (
-                  <>
-                    <Pressable
-                      onPress={() => setShowRecent(p => !p)}
-                      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}
-                    >
-                      <Text style={{ fontSize: 14, fontWeight: '600', ...mutedTextStyle(c, 0.6) }}>
-                        Recent Deletions ({deletionStats.recent.length})
-                      </Text>
-                      {showRecent
-                        ? <ChevronUp size={16} color={c.text} style={{ opacity: 0.4 } as any} />
-                        : <ChevronDown size={16} color={c.text} style={{ opacity: 0.4 } as any} />
-                      }
-                    </Pressable>
-                    {showRecent && deletionStats.recent.map(rec => {
-                      const statusColor = STATUS_COLOR[rec.status] ?? c.text;
-                      const roleColor   = ROLE_COLOR[rec.target_role] ?? c.primary;
-                      const passed      = rec.verification_passed;
-                      return (
-                        <NeuCard key={rec.id} style={{ marginBottom: 8, padding: 14 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-                            {/* Role avatar */}
-                            <View style={[flat, { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }]}>
-                              <Text style={{ fontSize: 13, fontWeight: '800', color: roleColor }}>
-                                {rec.target_name?.[0]?.toUpperCase() ?? '?'}
-                              </Text>
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <Text style={{ fontSize: 13, fontWeight: '700', color: c.text }}>{rec.target_name}</Text>
-                                <View style={{ backgroundColor: `${roleColor}20`, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
-                                  <Text style={{ fontSize: 10, fontWeight: '700', color: roleColor }}>
-                                    {ROLE_LABEL[rec.target_role] ?? rec.target_role}
-                                  </Text>
-                                </View>
-                              </View>
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                                {/* Status badge */}
-                                <View style={{ backgroundColor: `${statusColor}18`, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}>
-                                  <Text style={{ fontSize: 10, fontWeight: '700', color: statusColor, textTransform: 'capitalize' }}>
-                                    {rec.status.replace(/_/g, ' ')}
-                                  </Text>
-                                </View>
-                                {/* Verification check */}
-                                {rec.status === 'completed' && (
-                                  passed
-                                    ? <CheckCircle size={13} color="#16A34A" />
-                                    : <XCircle size={13} color="#EF4444" />
-                                )}
-                                {/* Orphan flags */}
-                                {rec.orphan_storage && <FileX size={13} color="#EF4444" />}
-                                {rec.orphan_videos  && <Film  size={13} color="#EF4444" />}
-                              </View>
-                              <Text style={{ fontSize: 11, ...mutedTextStyle(c, 0.4), marginTop: 3 }}>
-                                {new Date(rec.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · {rec.files_removed} files · {rec.videos_removed} videos
-                              </Text>
-                            </View>
-                          </View>
-                        </NeuCard>
-                      );
-                    })}
-                  </>
-                )}
-              </>
+                ))}
+              </View>
             ) : (
               <NeuCard style={{ padding: layout.screenPx, alignItems: 'center' }}>
-                <Trash2 size={28} color={c.primary} style={{ opacity: 0.3 } as any} />
-                <Text style={{ fontSize: 13, ...mutedTextStyle(c, 0.4), marginTop: 10 }}>No deletion records yet</Text>
+                <Text style={{ fontSize: 13, ...mutedTextStyle(c, 0.4) }}>Could not load these numbers</Text>
               </NeuCard>
             )}
 
@@ -343,7 +197,7 @@ export default function SuperAdminHealth() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                   {[
                     { label: 'Total Users',    value: stats.totalUsers,   color: c.primary },
-                    { label: 'Active Courses', value: stats.totalCourses, color: '#7C3AED' },
+                    { label: 'Courses', value: stats.totalCourses, color: '#7C3AED' },
                     { label: 'Students',       value: stats.totalStudents, color: '#D97706' },
                     { label: 'Doctors',        value: stats.totalDoctors,  color: '#16A34A' },
                   ].map(({ label, value, color }) => (

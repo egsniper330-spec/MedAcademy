@@ -518,12 +518,12 @@ check('24h. no hardcoded English metric labels in the screen',
   !/'(Unique Students|Total Enrollments|No enrollments match|Include archived)'/.test(screenSrc));
 check('24i. all visible copy goes through the translation function',
   /t\('enrollmentStats\.title'\)/.test(screenSrc) && /t\(countingModeLabelKey\(mode\)\)/.test(screenSrc));
-check('25. the SA wrapper reuses the shared screen with its own back target',
-  /EnrollmentStatsScreen backTo="\/sa-analytics"/.test(read('src/app/(app)/(hubs)/sa-enrollment-stats.tsx')));
+check('25. Super Admin uses the shared screen directly, with its own back target',
+  /useBackFallback\('\/sa-learning'\)/.test(read('src/app/(app)/(hubs)/enrollment-stats.tsx')));
 check('25b. the admin dashboard links to it',
   /path: '\/\(app\)\/enrollment-stats'/.test(read('src/app/(app)/(admin)/admin-overview.tsx')));
 check('25c. the Super Admin analytics hub links to it',
-  /'\/sa-enrollment-stats'/.test(read('src/app/(app)/(superadmin)/sa-analytics.tsx')));
+  /'\/enrollment-stats'/.test(read('src/app/(app)/(superadmin)/sa-analytics.tsx')));
 check('25d. the admin drawer links to it with a translated label',
   /t\('nav\.enrollmentStats'\)[\s\S]{0,60}\/enrollment-stats/.test(read('src/components/DrawerNav.tsx')));
 

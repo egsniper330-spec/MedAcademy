@@ -65,19 +65,27 @@ export default function ViolationManagementScreen() {
 
   const loadViolations = useCallback(async () => {
     setLoading(true);
-    const { data } = await backendClient
+    // The server's table API does not support embedded joins, so the old single
+    // query with "profiles!user_id(...)" was refused (403) and the screen always
+    // said "No violations found". Load violations first, then the people.
+    const { data: rows } = await backendClient
       .from('content_protection_violations')
-      .select(`
-        id, user_id, violation_type, strike_count, action_taken,
-        platform, installation_id, created_at,
-        profiles!user_id (
-          full_name, email, role,
-          violation_count, strike_count, is_suspended
-        )
-      `)
+      .select('id, user_id, violation_type, strike_count, action_taken, platform, installation_id, created_at')
       .order('created_at', { ascending: false })
       .limit(200);
-    setViolations(Array.isArray(data) ? data as unknown as Violation[] : []);
+    const list = Array.isArray(rows) ? (rows as any[]) : [];
+    const ids = Array.from(new Set(list.map(r => r.user_id).filter(Boolean)));
+    const byId: Record<string, any> = {};
+    if (ids.length) {
+      const { data: people } = await backendClient
+        .from('profiles')
+        .select('id, full_name, email, role, violation_count, strike_count, is_suspended')
+        .in('id', ids);
+      for (const p of (Array.isArray(people) ? (people as any[]) : [])) {
+        byId[p.id] = { ...p, is_suspended: !!p.is_suspended };
+      }
+    }
+    setViolations(list.map(r => ({ ...r, profiles: byId[r.user_id] ?? null })) as unknown as Violation[]);
     setLoading(false);
   }, []);
 

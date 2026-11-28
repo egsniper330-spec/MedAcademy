@@ -8,6 +8,7 @@
  * platform branding endpoint (PUT /platform/branding), which validates every
  * entry — the client never decides what is storeable.
  */
+import { useBackFallback } from '@/lib/useBackFallback';
 import { useCallback, useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import {
@@ -285,6 +286,7 @@ function ContactLinksEditor({
  * from the drawer. Normal hub entry pops back to the hub that pushed it.
  */
 export default function CMSPagesScreen({ backTo }: { backTo?: string } = {}) {
+  const fallbackBack = useBackFallback('/sa-platform');
   const router = useRouter();
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
@@ -388,7 +390,7 @@ export default function CMSPagesScreen({ backTo }: { backTo?: string } = {}) {
         title="CMS Pages"
         subtitle="Edit platform content pages"
         accentColor="#16A34A"
-        backFallback={backTo ?? '/admin-overview'}
+        backFallback={backTo ?? fallbackBack}
       />
 
       <View style={{ paddingHorizontal: layout.screenPx }}>
