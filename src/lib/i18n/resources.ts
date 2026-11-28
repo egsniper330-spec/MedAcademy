@@ -78,7 +78,7 @@ export const en: TranslationDict = {
   'profile.updateFailed': 'Failed to update profile.',
   'profile.idLabel': 'ID',
   'profile.copied': 'Copied!',
-  'profile.watermarkNote': 'Permanently embedded as a forensic watermark in every video you watch. Cannot be changed.',
+  'profile.watermarkNote': 'Permanently embedded as a forensic watermark in every PDF you open. Cannot be changed.',
 
   // ── App language selector ──────────────────────────────────────────────
   'language.section': 'App Language',
@@ -1092,7 +1092,7 @@ export const en: TranslationDict = {
   'drProfile.section.information': 'Information',
   'drProfile.userId': 'User ID',
   'drProfile.copy': 'Copy',
-  'drProfile.watermarkNote': 'This ID is permanently assigned to your account and is embedded as a forensic watermark in every video you upload.',
+  'drProfile.watermarkNote': 'This ID is permanently assigned to your account and is used as your forensic watermark ID on protected content.',
   'drProfile.editContact': 'Edit Contact Information',
   'drProfile.contactIntro': 'These become the default contact methods for all your courses. Each field is optional.',
   'drProfile.whatsApp': 'WhatsApp',
@@ -2553,7 +2553,7 @@ export const ar: TranslationDict = {
   'profile.updateFailed': 'تعذّر تحديث الملف الشخصي.',
   'profile.idLabel': 'المعرّف',
   'profile.copied': 'تم النسخ!',
-  'profile.watermarkNote': 'يُدمج بشكل دائم كعلامة مائية جنائية في كل فيديو تشاهده، ولا يمكن تغييره.',
+  'profile.watermarkNote': 'يُدمج بشكل دائم كعلامة مائية جنائية في كل ملف PDF تفتحه، ولا يمكن تغييره.',
 
   // ── App language selector ──────────────────────────────────────────────
   'language.section': 'لغة التطبيق',
@@ -3535,7 +3535,7 @@ export const ar: TranslationDict = {
   'drProfile.section.information': 'معلومات',
   'drProfile.userId': 'معرّف المستخدم',
   'drProfile.copy': 'نسخ',
-  'drProfile.watermarkNote': 'هذا المعرّف مخصّص لحسابك بشكل دائم ويُدمج كعلامة مائية جنائية في كل فيديو ترفعه.',
+  'drProfile.watermarkNote': 'هذا المعرّف مخصّص لحسابك بشكل دائم ويُستخدم كمعرّف العلامة المائية الجنائية على المحتوى المحمي.',
   'drProfile.editContact': 'تعديل معلومات التواصل',
   'drProfile.contactIntro': 'تُصبح هذه وسائل التواصل الافتراضية لكل دوراتك. كل حقل اختياري.',
   'drProfile.whatsApp': 'واتساب',

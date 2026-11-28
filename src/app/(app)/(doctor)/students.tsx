@@ -515,7 +515,9 @@ export default function DoctorStudents() {
                 <Play size={15} color="#16A34A" />
               </Pressable>
             )}
-            <Pressable onPress={() => openAction(enrollment, 'remove')} hitSlop={8}
+            {/* Destructive action: separated from view/suspend by a divider + gap so it is not tapped by accident (confirmation modal still follows). */}
+            <View style={{ width: 1, height: 18, backgroundColor: `${c.text}22`, marginLeft: 10, marginRight: 10 }} />
+            <Pressable onPress={() => openAction(enrollment, 'remove')} hitSlop={4}
               accessibilityRole="button" accessibilityLabel={t('drStudents.removeFromCourse')} style={iconBtn}>
               <Trash2 size={15} color="#DC2626" />
             </Pressable>
