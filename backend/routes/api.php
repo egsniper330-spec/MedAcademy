@@ -16,6 +16,7 @@ use MedAcademy\Controllers\MaintenanceController;
 use MedAcademy\Middleware\MaintenanceMiddleware;
 use MedAcademy\Controllers\NotificationController;
 use MedAcademy\Controllers\PdfForensicController;
+use MedAcademy\Controllers\WatermarkServiceController;
 use MedAcademy\Controllers\PlatformController;
 use MedAcademy\Controllers\SecurityController;
 use MedAcademy\Controllers\SecurityEvidenceController;
@@ -369,6 +370,7 @@ $router->get('/analytics/enrollment-stats/courses/{id}', [EnrollmentStatsControl
 // ---- System diagnostics (Super Admin) --------------------------------------
 // Safe, sanitized infrastructure checks. NEVER returns secret values — only
 // presence metadata. See SystemDiagnosticsService for the redaction contract.
+$router->get('/admin/system/watermark-service', [WatermarkServiceController::class, 'status'], $auth + ['role' => ['super_admin']]);
 $router->get('/admin/system/diagnostics', [SystemDiagnosticsController::class, 'scan'], $auth + ['role' => ['super_admin']]);
 $router->get('/admin/system/diagnostics/{id}', [SystemDiagnosticsController::class, 'checkOne'], $auth + ['role' => ['super_admin']]);
 

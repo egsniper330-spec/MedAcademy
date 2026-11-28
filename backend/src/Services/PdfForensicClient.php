@@ -101,6 +101,32 @@ final class PdfForensicClient
         return 'originals/' . $materialId . '/' . $versionId . '/' . $sha256 . '.pdf';
     }
 
+    /**
+     * Diagnostic probe for the Super Admin status page. Never throws and never returns
+     * secrets: reports whether the call worked, the HTTP status, how long it took and
+     * (for 200) the decoded JSON. A 4xx/5xx is a result here, not an exception.
+     *
+     * @return array{ok:bool,status:?int,error:?string,seconds:float,json:?array}
+     */
+    public function probe(string $path, bool $signed = false): array
+    {
+        $started = microtime(true);
+        try {
+            $r = $this->request('GET', $path, [], null, self::CONNECT_TIMEOUT, $signed);
+            return ['ok' => true, 'status' => (int) $r['status'], 'error' => null,
+                'seconds' => round(microtime(true) - $started, 3),
+                'json' => is_array($r['json'] ?? null) ? $r['json'] : null];
+        } catch (PdfForensicException $e) {
+            $label = $e->code() !== '' ? $e->code() : 'error';
+            $status = preg_match('/^http_(\d{3})$/', $label, $m) ? (int) $m[1] : null;
+            return ['ok' => false, 'status' => $status, 'error' => $label,
+                'seconds' => round(microtime(true) - $started, 3), 'json' => null];
+        } catch (\Throwable) {
+            return ['ok' => false, 'status' => null, 'error' => 'error',
+                'seconds' => round(microtime(true) - $started, 3), 'json' => null];
+        }
+    }
+
     /** Liveness only. Never throws: a false result means "do not issue through the service". */
     public function healthy(): bool
     {
