@@ -37,6 +37,7 @@ import { PageHeader } from '@/components/PageHeader';
 
 interface DbAuditResult {
   orphan_profiles: number;
+  orphan_users?: number;
   orphan_enrollments: number;
   orphan_credits: number;
   orphan_courses: number;
@@ -48,6 +49,7 @@ const ROW_COUNT_TABLES = ['profiles', 'users', 'courses', 'enrollments', 'credit
 
 const ISSUE_CFG = [
   { key: 'orphan_profiles',     label: 'Profiles without a user record', icon: UserX,      risk: 'high'   },
+  { key: 'orphan_users',        label: 'User accounts without a profile', icon: UserX,     risk: 'high'   },
   { key: 'orphan_enrollments',  label: 'Enrollments without a student',  icon: Trash2,     risk: 'high'   },
   { key: 'orphan_credits',      label: 'Credit rows without an owner',   icon: CreditCard, risk: 'medium' },
   { key: 'orphan_courses',      label: 'Courses without an instructor',  icon: BookOpen,   risk: 'medium' },
@@ -113,13 +115,13 @@ export default function DbAuditPanel({ backTo }: { backTo?: string } = {}) {
     const log: string[] = [];
     try {
       const before = audit
-        ? audit.orphan_profiles + audit.orphan_enrollments + audit.orphan_credits
+        ? audit.orphan_profiles + (audit.orphan_users ?? 0) + audit.orphan_enrollments + audit.orphan_credits
           + audit.orphan_courses + audit.negative_balances
         : null;
       log.push('• Running integrity audit…');
       const after = await loadAudit();
       const afterTotal = after
-        ? after.orphan_profiles + after.orphan_enrollments + after.orphan_credits
+        ? after.orphan_profiles + (after.orphan_users ?? 0) + after.orphan_enrollments + after.orphan_credits
           + after.orphan_courses + after.negative_balances
         : null;
       if (afterTotal === null) {
@@ -143,7 +145,7 @@ export default function DbAuditPanel({ backTo }: { backTo?: string } = {}) {
   };
 
   const totalIssues = audit
-    ? audit.orphan_profiles + audit.orphan_enrollments + audit.orphan_credits
+    ? audit.orphan_profiles + (audit.orphan_users ?? 0) + audit.orphan_enrollments + audit.orphan_credits
       + audit.orphan_courses + audit.negative_balances
     : 0;
 

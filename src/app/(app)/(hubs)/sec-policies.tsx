@@ -44,7 +44,7 @@ async function adminSecurity<T>(name: string, init?: { method?: string; body?: R
 }
 
 type PolicyAction = 'log_only' | 'warn_only' | 'block_video' | 'block_login';
-type DetectionType = 'root_jailbreak' | 'vpn' | 'proxy' | 'ssl_pinning' | 'debug' | 'screenshot' | 'screen_recording' | 'app_integrity';
+type DetectionType = 'root_jailbreak' | 'vpn' | 'proxy' | 'ssl_pinning' | 'debug' | 'screenshot' | 'screen_recording' | 'app_integrity' | 'developer_options' | 'tamper' | 'play_integrity';
 
 interface Policy {
   id:             string;
@@ -73,6 +73,9 @@ const DETECTION_META: Record<DetectionType, {
   debug:           { label: 'Debug / Frida',     desc: 'Detects USB debugging, dev mode, Frida, Xposed',  icon: Bug },
   screenshot:      { label: 'Screenshot',        desc: 'Prevents/detects screenshot attempts',            icon: Camera },
   screen_recording:{ label: 'Screen Recording',  desc: 'Detects and blocks screen recording on video',    icon: Camera },
+  developer_options:{ label: 'Developer Options', desc: 'Detects Android developer options being switched on', icon: Bug },
+  tamper:          { label: 'App Tampering',     desc: 'Detects a modified or re-signed app',             icon: ShieldAlert },
+  play_integrity:  { label: 'Play Integrity',    desc: 'Google Play device and app integrity verdict',    icon: ShieldAlert },
   app_integrity:   { label: 'App Integrity',     desc: 'Verifies release build and bundle integrity',     icon: ShieldAlert },
 };
 
