@@ -41,6 +41,7 @@
  *   screenshot        → log_only
  */
 
+import { getCurrentDeviceId } from '@/lib/currentDeviceId';
 import Constants from 'expo-constants';
 import {
   classifySslProbe,
@@ -2269,7 +2270,7 @@ export async function logSecurityEvent(opts: LogSecurityEventOptions): Promise<v
         detection_method: opts.detectionMethod,
         policy_action:    opts.policyAction,
         risk_score:       opts.riskScore ?? 0,
-        device_id:        opts.deviceId,
+        device_id:        opts.deviceId ?? getCurrentDeviceId(),
         platform:         opts.platform ?? process.env.EXPO_OS,
         app_version:      opts.appVersion ?? Constants.expoConfig?.version,
         metadata:         opts.metadata ?? {},
@@ -2295,7 +2296,7 @@ export async function logThreats(
       detection_method: t.detectionMethod,
       policy_action:    policyAction,
       risk_score:       riskScore,
-      device_id:        deviceId,
+      device_id:        deviceId ?? getCurrentDeviceId(),
       platform:         process.env.EXPO_OS,
       app_version:      Constants.expoConfig?.version,
       // Evidence-quality metadata: lets the backend tell "measured clean with

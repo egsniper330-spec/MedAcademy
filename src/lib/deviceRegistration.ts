@@ -1,3 +1,4 @@
+import { setCurrentDeviceId } from '@/lib/currentDeviceId';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { getInstallationId, storeDeviceFingerprint } from '@/lib/installationId';
@@ -53,6 +54,7 @@ export async function registerCurrentDevice(meta?: Awaited<ReturnType<typeof bui
     manufacturer:    m.manufacturer,
   });
   if (!result?.error) {
+    setCurrentDeviceId((result as any)?.data?.device_id ?? (result as any)?.device_id);
     await storeDeviceFingerprint(m.device_fingerprint);
   }
   return { meta: m, result };
