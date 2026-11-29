@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity, BadgeCheck, Bell, BookOpen, Building2, ChevronDown, FileLock2, FileText, Flag,
   GraduationCap, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Palette, Search,
-  BarChart3, ClipboardList, FileBarChart, Ticket, History, Coins, HardDrive, TrendingUp, UserCheck, Moon, ScanSearch, ShieldCheck, Smartphone, Sparkles, Sun, Users, Wallet, Wrench, X, type LucideIcon,
+  BarChart3, ClipboardList, FileBarChart, FileUp, Ticket, History, Coins, HardDrive, TrendingUp, UserCheck, Moon, ScanSearch, ShieldCheck, Smartphone, Sparkles, Sun, Users, Wallet, Wrench, X, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -50,6 +50,7 @@ const NAV: NavGroup[] = [
       { to: '/credits', labelKey: 'nav.credits', icon: Wallet, roles: ALL },
       { to: '/enrollments', labelKey: 'nav.enrollments', icon: UserCheck, roles: STAFF },
       { to: '/redeem-codes', labelKey: 'nav.redeemCodes', icon: Ticket, roles: ['super_admin'] },
+      { to: '/bulk-import', labelKey: 'nav.bulkImport', icon: FileUp, roles: STAFF },
       { to: '/bulk-credits', labelKey: 'nav.bulkCredits', icon: Coins, roles: STAFF },
       { to: '/ledger', labelKey: 'nav.ledger', icon: ClipboardList, roles: STAFF },
       { to: '/credit-history', labelKey: 'nav.creditHistory', icon: History, roles: STAFF },
