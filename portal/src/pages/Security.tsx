@@ -111,7 +111,7 @@ export default function Security() {
                       onChange={(enabled) => void updatePolicy(policy, { enabled })}
                     />
                   </td>
-                  <td className="small">{policy.updated_at ?? '—'}</td>
+                  <td className="small" dir="ltr">{policy.updated_at ?? '—'}</td>
                 </tr>
               );
             })}
@@ -132,7 +132,7 @@ export default function Security() {
                 <tr key={entry.id}>
                   <td><strong>{entry.name}</strong></td>
                   <td>{entry.description ?? '—'}</td>
-                  <td className="small">{entry.created_at}</td>
+                  <td className="small" dir="ltr">{entry.created_at}</td>
                   <td className="align-end"><button type="button" className="icon-btn danger" aria-label={t('common.delete')} onClick={() => setRemove(entry)}><Trash2 size={16} /></button></td>
                 </tr>
               ))}

@@ -153,7 +153,7 @@ export default function PdfChecker() {
     if (!value) return '—';
     const iso = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
     const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
+    return Number.isNaN(date.getTime()) ? value : `\u2066${dateFormatter.format(date)}\u2069`;
   };
 
   /** Switching the input changes what a valid file is, so the previous pick is dropped. */

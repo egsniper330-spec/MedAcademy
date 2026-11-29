@@ -3548,3 +3548,35 @@ a:focus:not(:focus-visible) {
   --code-text: #dde8f5;
   --auth-ornament: linear-gradient(145deg, #0e2c46, var(--neu-base));
 }
+
+/* Phones: every data table (not only courses/users/students) becomes labelled cards.
+   Cells get data-label from the shared Table component. Also no sticky "hover" on touch screens. */
+@media (max-width: 760px) {
+  .table-wrap:has(> table) { overflow: visible; background: none; border: 0; box-shadow: none; }
+  .table-wrap table { min-width: 0 !important; width: 100%; display: block; }
+  .table-wrap thead { display: none; }
+  .table-wrap tbody { display: grid; gap: 12px; }
+  .table-wrap tbody tr {
+    display: grid; position: relative; gap: 2px; padding: 14px 16px; border-radius: 18px;
+    background: var(--neu-base-raised); box-shadow: var(--shadow-neu-flat);
+  }
+  .table-wrap tbody tr:hover { background: var(--neu-base-raised); }
+  .table-wrap tbody tr:hover td { background: transparent; border-radius: 0; }
+  .table-wrap th, .table-wrap td { padding: 0; border: 0; text-align: start; }
+  .table-wrap td {
+    display: grid; grid-template-columns: minmax(84px, 0.9fr) minmax(0, 1.4fr); align-items: center;
+    gap: 10px; min-height: 34px; overflow-wrap: anywhere; max-width: 100%;
+  }
+  .table-wrap td:not([data-label]) { display: block; }
+  .table-wrap td[data-label]::before {
+    content: attr(data-label); color: var(--label-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .table-wrap td > * { min-width: 0; max-width: 100%; }
+  .table-wrap select { max-width: 100%; }
+}
+@media (hover: none) {
+  .table-wrap tbody tr:hover td { background: transparent; }
+}
+
+/* Long unbroken strings (error messages, ids) must wrap inside cards, never widen the page. */
+.page .notice, .page .card p, .page .system-card, .page .system-grid > * { overflow-wrap: anywhere; min-width: 0; }

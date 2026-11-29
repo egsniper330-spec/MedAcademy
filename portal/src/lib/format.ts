@@ -1,17 +1,19 @@
 import type { Lang } from './i18n';
 
+/** Isolate left-to-right text (dates, money) so it keeps its order inside Arabic (RTL) sentences. */
+export const ltr = (text: string): string => `\u2066${text}\u2069`;
+
 export function formatDate(value: string | null | undefined, lang: Lang = 'en', withTime = false): string {
-  void lang;
   if (!value) return '—';
   const date = new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z');
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat('en-GB', {  // always English dates and Western digits, in both languages
     dateStyle: 'medium',
     ...(withTime ? { timeStyle: 'short' } : {}),
-  }).format(date);
+  }).format(date).replace(/^(.*)$/, (m) => ltr(m));
 }
 
-export function formatNumber(value: number | string | null | undefined, _lang: Lang = 'en'): string {
+export function formatNumber(value: number | string | null | undefined, lang: Lang = 'en'): string {
   const number = Number(value ?? 0);
   if (!Number.isFinite(number)) return '0';
   return new Intl.NumberFormat('en-US').format(number);
@@ -19,7 +21,7 @@ export function formatNumber(value: number | string | null | undefined, _lang: L
 
 export function formatMoney(value: number | string | null | undefined, lang: Lang = 'en'): string {
   const number = Number(value ?? 0);
-  return `${formatNumber(number, lang)} EGP`;
+  return ltr(`${formatNumber(number, lang)} EGP`);
 }
 
 export function formatDuration(seconds: number | null | undefined): string {

@@ -309,28 +309,31 @@ export function useToast() {
 
 /* ── Table / pagination ──────────────────────────────────────────────────── */
 
-/** Copies each header's text onto its column cells (data-label) so phones can show stacked cards. */
-function labelCells(table: HTMLTableElement) {
-  const heads = Array.from(table.querySelectorAll('thead th')).map((th) => (th.textContent ?? '').trim());
-  table.querySelectorAll('tbody tr').forEach((tr) => {
-    Array.from(tr.children).forEach((cell, index) => {
-      if (cell.tagName !== 'TD' || cell.hasAttribute('colspan')) return;
-      const label = heads[index];
-      if (label && cell.getAttribute('data-label') !== label && !cell.hasAttribute('data-label-fixed')) cell.setAttribute('data-label', label);
-      if (!label) cell.setAttribute('data-nolabel', '');
-    });
-  });
-}
-
+/** Wraps a data table. On phones the CSS turns each row into a labelled card, so every cell
+ *  carries a data-label copied from its column header (kept in sync as rows change). */
 export function Table({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLTableElement>(null);
   useEffect(() => {
     const table = ref.current;
-    if (!table) return undefined;
-    labelCells(table);
-    const observer = new MutationObserver(() => labelCells(table));
-    observer.observe(table, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
+    if (!table) return;
+    const label = () => {
+      const heads = Array.from(table.querySelectorAll('thead th')).map((th) => (th.textContent ?? '').trim());
+      table.querySelectorAll('tbody tr').forEach((tr) => {
+        let col = 0;
+        Array.from(tr.children).forEach((cell) => {
+          const td = cell as HTMLElement;
+          const span = Number(td.getAttribute('colspan') || 1);
+          const own = /(^|\s)(col-title|user-name|student-name|check-cell|col-actions|user-actions|student-actions)(\s|$)/.test(td.className);
+          const text = span === 1 && !own ? heads[col] : '';
+          if (text && td.getAttribute('data-label') !== text) td.setAttribute('data-label', text);
+          col += span;
+        });
+      });
+    };
+    label();
+    const mo = new MutationObserver(label);
+    mo.observe(table, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
   }, []);
   return <div className={`table-wrap ${className}`.trim()}><table ref={ref}>{children}</table></div>;
 }
