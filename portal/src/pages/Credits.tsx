@@ -112,7 +112,7 @@ export default function Credits() {
           <Table>
             <thead>
               <tr>
-                <th>Type</th>
+                <th>{t('credits.type')}</th>
                 {!isDoctor && <th>{t('credits.doctor')}</th>}
                 <th>{t('credits.amount')}</th>
                 <th>{t('credits.balance')}</th>
@@ -123,7 +123,7 @@ export default function Credits() {
             <tbody>
               {data.transactions.map((transaction) => (
                 <tr key={transaction.id}>
-                  <td><span className="code">{transaction.transaction_type}</span></td>
+                  <td><span className="code">{t(`credits.type.${transaction.transaction_type}`, transaction.transaction_type)}</span></td>
                   {!isDoctor && <td className="mono small">{transaction.doctor_id?.slice(0, 8) ?? '—'}</td>}
                   <td className={transaction.amount < 0 ? 'negative' : 'positive'}>{formatNumber(transaction.amount, lang)}</td>
                   <td>{transaction.balance_after === null ? '—' : formatNumber(transaction.balance_after, lang)}</td>

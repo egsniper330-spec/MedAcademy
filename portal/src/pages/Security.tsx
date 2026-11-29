@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/format';
 import { useState, type FormEvent } from 'react';
 import { Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
@@ -15,7 +16,7 @@ const ACTIONS = ['log_only', 'warn_only', 'block_video', 'block_login'];
 const MANDATORY = new Set(['developer_options', 'debug', 'tamper', 'play_integrity', 'vpn', 'proxy']);
 
 export default function Security() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { notify } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -87,20 +88,20 @@ export default function Security() {
       <Card padded={false}>
         <div className="card-head padded-head"><h2>{t('security.policy')}</h2><ShieldCheck size={18} /></div>
         <Table>
-          <thead><tr><th>Detection</th><th>Action</th><th>{t('flags.enabled')}</th><th>{t('common.updated')}</th></tr></thead>
+          <thead><tr><th>{t('security.detection')}</th><th>{t('security.action')}</th><th>{t('flags.enabled')}</th><th>{t('common.updated')}</th></tr></thead>
           <tbody>
             {data.policies.map((policy) => {
               const mandatory = MANDATORY.has(policy.detection_type);
               return (
                 <tr key={policy.detection_type}>
-                  <td><strong>{policy.detection_type.replace(/_/g, ' ')}</strong>{mandatory && <div><Badge tone="red">mandatory</Badge></div>}</td>
+                  <td><strong>{t(`security.det.${policy.detection_type}`, policy.detection_type.replace(/_/g, ' '))}</strong>{mandatory && <div><Badge tone="red">{t('security.mandatory')}</Badge></div>}</td>
                   <td>
                     <Select
                       value={policy.action}
                       disabled={mandatory || busy === policy.detection_type}
                       onChange={(e) => void updatePolicy(policy, { action: e.target.value })}
                     >
-                      {ACTIONS.map((action) => <option key={action} value={action}>{action}</option>)}
+                      {ACTIONS.map((action) => <option key={action} value={action}>{t(`security.action.${action}`, action)}</option>)}
                     </Select>
                   </td>
                   <td>
@@ -111,7 +112,7 @@ export default function Security() {
                       onChange={(enabled) => void updatePolicy(policy, { enabled })}
                     />
                   </td>
-                  <td className="small" dir="ltr">{policy.updated_at ?? '—'}</td>
+                  <td className="small" dir="ltr">{formatDate(policy.updated_at, lang, true)}</td>
                 </tr>
               );
             })}

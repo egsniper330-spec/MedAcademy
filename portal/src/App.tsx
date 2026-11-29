@@ -26,6 +26,8 @@ import Support from './pages/Support';
 import Maintenance from './pages/Maintenance';
 import Security from './pages/Security';
 import System from './pages/System';
+import MyDevices from './pages/MyDevices';
+import Statistics from './pages/Statistics';
 import WatermarkService from './pages/WatermarkService';
 
 const STAFF = ['doctor', 'admin', 'super_admin'] as const;
@@ -86,6 +88,8 @@ export default function App() {
       <Route path="/audit" element={<Shell><RoleGate roles={ADMIN}><Audit /></RoleGate></Shell>} />
       <Route path="/pdf-checker" element={<Shell><RoleGate roles={STAFF}><PdfChecker /></RoleGate></Shell>} />
       <Route path="/notifications" element={<Shell><Notifications /></Shell>} />
+      <Route path="/my-devices" element={<Shell><MyDevices /></Shell>} />
+      <Route path="/statistics" element={<Shell><RoleGate roles={['doctor']}><Statistics /></RoleGate></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
 
       <Route path="/branding" element={<Shell><RoleGate roles={SA}><Branding /></RoleGate></Shell>} />
