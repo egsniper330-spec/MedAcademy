@@ -6,7 +6,7 @@ import { assertBackendConfigured } from '@/lib/backend-config-guard';
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
-import { View, AppState, useColorScheme, Appearance, Platform } from 'react-native';
+import { View, AppState, useColorScheme, Appearance } from 'react-native';
 import { PortalHost } from '@rn-primitives/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -58,11 +58,6 @@ import "../global.css";
 // Dark is the default look (matches the staff portal). The app has no in-app theme setting yet,
 // so this pins the scheme instead of following the phone. app.json userInterfaceStyle is "dark" too.
 try { Appearance.setColorScheme?.('dark'); } catch { /* older web runtimes: the app.json value still applies on devices */ }
-// Web (react-native-web) ignores setColorScheme and reads the browser's media query once at load,
-// so answer "dark" from the Appearance object itself. Native devices use the two settings above.
-if (Platform.OS === 'web') {
-  (Appearance as { getColorScheme: () => 'dark' | 'light' | null }).getColorScheme = () => 'dark';
-}
 
 // Fail clearly when the authoritative PHP API is not configured.
 assertBackendConfigured();
