@@ -4,7 +4,7 @@ import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { useAsync, useDebounced, useDocumentTitle } from '../lib/hooks';
-import { formatDate } from '../lib/format';
+import { formatDate, ltr } from '../lib/format';
 import {
   Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, InlineError, PageHeader, Select, Spinner, Table, Tabs, useToast,
 } from '../components/ui';
@@ -153,7 +153,7 @@ export default function EnrollmentManager() {
                 {results.map((p) => (
                   <tr key={p.id}>
                     <td className="user-name"><strong>{p.full_name}</strong><div className="muted small mono">{p.public_user_id ?? ''}</div></td>
-                    <td>{p.email}</td>
+                    <td>{p.email ? ltr(p.email) : '-'}</td>
                     <td><Badge value={p.role} /></td>
                     <td><Badge value={p.status} /></td>
                     <td className="col-actions">
@@ -187,7 +187,7 @@ export default function EnrollmentManager() {
                 {(list.data ?? []).map((row) => (
                   <tr key={row.id}>
                     <td className="user-name"><strong>{row.student?.full_name ?? '-'}</strong></td>
-                    <td>{row.student?.email || row.student?.profile_email || '-'}</td>
+                    <td>{ltr(row.student?.email || row.student?.profile_email || '-')}</td>
                     <td><Badge value={row.status} /></td>
                     <td>{row.enrollment_method ?? '-'}</td>
                     <td>{formatDate(row.enrolled_at, lang, true)}</td>
