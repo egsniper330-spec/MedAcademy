@@ -43,6 +43,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { usePermission } from '@/hooks/usePermission';
 import { PermissionRationaleModal } from '@/components/PermissionRationaleModal';
 import { LanguageSetting } from '@/components/LanguageSetting';
+import { ThemeSetting } from '@/components/ThemeSetting';
 import { SettingsRow } from '@/components/SettingsRow';
 import { useTranslation } from '@/lib/i18n';
 import { statusLabel } from '@/lib/i18n/labels';
@@ -700,6 +701,7 @@ export default function StudentProfile() {
 
         {/* ── App language ─────────────────────────────────────────── */}
         <LanguageSetting />
+        <ThemeSetting />
 
         {/* ── Information Links ────────────────────────────────────── */}
         <SectionLabel label={t('studentProfile.information')} color={c.text} />

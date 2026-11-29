@@ -21,6 +21,7 @@ import { ChevronRight, Languages, Shield, Wrench, Flag } from 'lucide-react-nati
 import { PageHeader } from '@/components/PageHeader';
 import { NeuCard } from '@/components/NeuCard';
 import { LanguageSetting } from '@/components/LanguageSetting';
+import { ThemeSetting } from '@/components/ThemeSetting';
 import { neuColors, useLayout, safeBottom, mutedTextStyle } from '@/lib/neu';
 import { useTranslation } from '@/lib/i18n';
 
@@ -61,6 +62,7 @@ export default function AdminSettingsScreen() {
           {t('adminSettings.languageBody')}
         </Text>
         <LanguageSetting />
+        <ThemeSetting />
 
         {/* ── Related settings ─────────────────────────────────────────── */}
         <Text style={{ fontSize: layout.captionSize, fontWeight: '800', ...mutedTextStyle(c, 0.4), textTransform: 'uppercase', letterSpacing: 1.1, marginTop: layout.pad.lg, marginBottom: layout.pad.sm }}>
