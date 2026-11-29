@@ -28,6 +28,11 @@ import Security from './pages/Security';
 import System from './pages/System';
 import MyDevices from './pages/MyDevices';
 import Statistics from './pages/Statistics';
+import EnrollmentManager from './pages/EnrollmentManager';
+import Storage from './pages/Storage';
+import CreditLedger from './pages/CreditLedger';
+import CreditHistory from './pages/CreditHistory';
+import CreditAnalytics from './pages/CreditAnalytics';
 import WatermarkService from './pages/WatermarkService';
 
 const STAFF = ['doctor', 'admin', 'super_admin'] as const;
@@ -84,6 +89,11 @@ export default function App() {
       <Route path="/academic" element={<Shell><RoleGate roles={ADMIN}><Academic /></RoleGate></Shell>} />
       <Route path="/devices" element={<Shell><RoleGate roles={ADMIN}><Devices /></RoleGate></Shell>} />
       <Route path="/credits" element={<Shell><RoleGate roles={STAFF}><Credits /></RoleGate></Shell>} />
+      <Route path="/enrollments" element={<Shell><RoleGate roles={ADMIN}><EnrollmentManager /></RoleGate></Shell>} />
+      <Route path="/ledger" element={<Shell><RoleGate roles={ADMIN}><CreditLedger /></RoleGate></Shell>} />
+      <Route path="/credit-history" element={<Shell><RoleGate roles={ADMIN}><CreditHistory /></RoleGate></Shell>} />
+      <Route path="/credit-analytics" element={<Shell><RoleGate roles={ADMIN}><CreditAnalytics /></RoleGate></Shell>} />
+      <Route path="/storage" element={<Shell><RoleGate roles={ADMIN}><Storage /></RoleGate></Shell>} />
       <Route path="/analytics" element={<Shell><RoleGate roles={ADMIN}><Analytics /></RoleGate></Shell>} />
       <Route path="/audit" element={<Shell><RoleGate roles={ADMIN}><Audit /></RoleGate></Shell>} />
       <Route path="/pdf-checker" element={<Shell><RoleGate roles={STAFF}><PdfChecker /></RoleGate></Shell>} />

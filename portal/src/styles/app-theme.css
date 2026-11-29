@@ -305,3 +305,16 @@ html, body { overflow-x: hidden; }
   --code-text: #dde8f5;
   --auth-ornament: linear-gradient(145deg, #0e2c46, var(--neu-base));
 }
+
+/* Credit analytics mini chart */
+.mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding: 8px 0; direction: ltr; }
+.mini-col { flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 0; }
+.mini-bars { width: 100%; height: 100%; display: flex; align-items: flex-end; gap: 1px; }
+.mini-bar { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; }
+.mini-bar.add, .dot.add { background: var(--green, #22c55e); }
+.mini-bar.use, .dot.use { background: var(--amber, #f59e0b); }
+.mini-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 4px; }
+.toolbar input[type='date'] { width: auto; min-width: 150px; flex: 0 1 170px; }
+.mini-bar { min-width: 4px; }
+.mini-chart { gap: 8px; }
