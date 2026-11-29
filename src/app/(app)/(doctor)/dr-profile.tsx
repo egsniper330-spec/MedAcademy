@@ -45,7 +45,6 @@ import { usePermission } from '@/hooks/usePermission';
 import { PermissionRationaleModal } from '@/components/PermissionRationaleModal';
 import { useTranslation } from '@/lib/i18n';
 import { LanguageSetting } from '@/components/LanguageSetting';
-import { ThemeSetting } from '@/components/ThemeSetting';
 import { SettingsRow } from '@/components/SettingsRow';
 
 
@@ -585,7 +584,6 @@ export default function DoctorProfile() {
 
         {/* ── App Language — in-app selector, follows the device by default ── */}
         <LanguageSetting />
-        <ThemeSetting />
 
         {/* ── Edit Personal Info Modal ───────────────────────────────── */}
         <ResponsiveModal
