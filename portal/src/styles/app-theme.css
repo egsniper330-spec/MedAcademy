@@ -280,3 +280,28 @@ html, body { overflow-x: hidden; }
   .students-table .student-name[data-label]::before { display: none; }
   .table-wrap td:not([data-label]) { font-weight: inherit; }
 }
+
+/* Navy completion: neumorphic.css defines these dark tokens in slate; without overriding them the navy theme showed
+   slate-grey patches (modal footer, sticky header, badges, switches, icon tints). Values match the navy palette. */
+[data-theme='dark'] {
+  --badge-slate-text: #a9bfd6;
+  --badge-border: rgba(125, 175, 225, 0.16);
+  --modal-border: rgba(125, 175, 225, 0.16);
+  --auth-ornament-border: rgba(125, 175, 225, 0.12);
+  --auth-orb-border: rgba(125, 175, 225, 0.12);
+  --surface-sticky: rgba(11, 35, 55, 0.92);
+  --surface-modal-foot: rgba(10, 33, 53, 0.78);
+  --surface-icon-green: #0f3a3c;
+  --surface-icon-amber: #3a3a24;
+  --surface-icon-red: #3a2634;
+  --surface-icon-violet: #2a2f5a;
+  --surface-icon-border: rgba(125, 175, 225, 0.16);
+  --surface-avatar-border: rgba(125, 175, 225, 0.2);
+  --surface-badge-green: rgba(52, 211, 153, 0.16);
+  --surface-badge-amber: rgba(251, 191, 36, 0.16);
+  --surface-badge-red: rgba(248, 113, 113, 0.16);
+  --surface-badge-violet: rgba(167, 139, 250, 0.16);
+  --switch-thumb-bg: linear-gradient(145deg, #2a5a86, #15416a);
+  --code-text: #dde8f5;
+  --auth-ornament: linear-gradient(145deg, #0e2c46, var(--neu-base));
+}
