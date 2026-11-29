@@ -318,3 +318,8 @@ html, body { overflow-x: hidden; }
 .toolbar input[type='date'] { width: auto; min-width: 150px; flex: 0 1 170px; }
 .mini-bar { min-width: 4px; }
 .mini-chart { gap: 8px; }
+
+/* ── Admins & permissions ─────────────────────────────────────────────── */
+.perm-group h3 { font-size: 14px; margin: 6px 0 8px; }
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
+@media (max-width: 640px) { .perm-grid { grid-template-columns: 1fr; } }

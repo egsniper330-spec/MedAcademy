@@ -37,6 +37,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { path: '/storage', roles: ADMIN_ROLES },
   { path: '/bulk-credits', roles: ADMIN_ROLES },
   { path: '/bulk-import', roles: ADMIN_ROLES },
+  { path: '/admins', roles: ['super_admin'] },
   { path: '/revenue', roles: ['super_admin'] },
   { path: '/reports', roles: ADMIN_ROLES },
   { path: '/search', roles: ADMIN_ROLES },

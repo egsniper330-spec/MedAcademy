@@ -49,6 +49,7 @@ const NAV: NavGroup[] = [
       { to: '/devices', labelKey: 'nav.devices', icon: MonitorSmartphone, roles: STAFF },
       { to: '/credits', labelKey: 'nav.credits', icon: Wallet, roles: ALL },
       { to: '/enrollments', labelKey: 'nav.enrollments', icon: UserCheck, roles: STAFF },
+      { to: '/admins', labelKey: 'nav.admins', icon: ShieldCheck, roles: ['super_admin'] },
       { to: '/revenue', labelKey: 'nav.revenue', icon: CircleDollarSign, roles: ['super_admin'] },
       { to: '/redeem-codes', labelKey: 'nav.redeemCodes', icon: Ticket, roles: ['super_admin'] },
       { to: '/bulk-import', labelKey: 'nav.bulkImport', icon: FileUp, roles: STAFF },

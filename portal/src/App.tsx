@@ -37,6 +37,7 @@ import BulkCredits from './pages/BulkCredits';
 import Reports from './pages/Reports';
 import GlobalSearch from './pages/GlobalSearch';
 import RedeemCodes from './pages/RedeemCodes';
+import Admins from './pages/Admins';
 import Revenue from './pages/Revenue';
 import BulkImport from './pages/BulkImport';
 import WatermarkService from './pages/WatermarkService';
@@ -104,6 +105,7 @@ export default function App() {
       <Route path="/reports" element={<Shell><RoleGate roles={ADMIN}><Reports /></RoleGate></Shell>} />
       <Route path="/search" element={<Shell><RoleGate roles={ADMIN}><GlobalSearch /></RoleGate></Shell>} />
       <Route path="/redeem-codes" element={<Shell><RoleGate roles={SA}><RedeemCodes /></RoleGate></Shell>} />
+      <Route path="/admins" element={<Shell><RoleGate roles={SA}><Admins /></RoleGate></Shell>} />
       <Route path="/revenue" element={<Shell><RoleGate roles={SA}><Revenue /></RoleGate></Shell>} />
       <Route path="/bulk-import" element={<Shell><RoleGate roles={ADMIN}><BulkImport /></RoleGate></Shell>} />
       <Route path="/analytics" element={<Shell><RoleGate roles={ADMIN}><Analytics /></RoleGate></Shell>} />
