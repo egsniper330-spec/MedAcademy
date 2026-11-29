@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, GraduationCap, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { api, ApiError } from '../lib/api';
 import { MfaEnroll } from '../components/MfaEnroll';
@@ -57,37 +57,16 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-shell">
-      <div className="auth-aside">
-        <div className="auth-brand">
-          <BrandLogo variant="full" className="auth-logo-full" />
-        </div>
-        <div className="auth-aside-copy">
-          <h1>{t('app.portal')}</h1>
-          <p>{t('login.subtitle')}</p>
-          <ul>
-            <li><ShieldCheck size={18} /> {t('login.secure')}</li>
-            <li><GraduationCap size={18} /> {t('login.courses')}</li>
-            <li><LockKeyhole size={18} /> {t('login.mobileOnly')}</li>
-          </ul>
-        </div>
-        <p className="auth-foot">{t('login.footer')}</p>
+    <div className="auth-flat">
+      <div className="lang-switch auth-flat-lang" role="group" aria-label={t('common.language')} dir="ltr">
+        <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
+        <button type="button" className={lang === 'ar' ? 'active' : ''} onClick={() => setLang('ar')}>AR</button>
       </div>
-
-      <main className="auth-main">
+      <main className="auth-flat-main">
+        <BrandLogo variant="compact" className="auth-flat-logo" />
+        <h1 className="auth-flat-title">{t('login.title')}</h1>
+        <p className="auth-flat-sub">{t('login.subtitle')}</p>
         <div className="auth-card">
-          <div className="auth-card-head">
-            <div className="auth-card-brand">
-              <BrandLogo variant="compact" className="auth-logo-card" />
-            </div>
-            <div className="lang-switch" role="group" aria-label={t('common.language')}>
-              <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
-              <button type="button" className={lang === 'ar' ? 'active' : ''} onClick={() => setLang('ar')}>AR</button>
-            </div>
-          </div>
-          <h2>{t('login.title')}</h2>
-          <p className="muted">{t('login.subtitle')}</p>
-
           {step === 'enroll' ? (
             <div className="stack">
               <h3>{t('mfa.enrollTitle')}</h3>

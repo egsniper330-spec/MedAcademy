@@ -540,3 +540,27 @@ code, .code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monosp
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .check-row { display: flex; gap: 8px; align-items: center; }
 .link-btn { background: none; border: 0; color: var(--primary, #4f46e5); cursor: pointer; padding: 8px 0; text-align: center; width: 100%; }
+
+/* Flat centered login (Ahmed's chosen design) */
+.auth-flat { min-height: 100vh; min-height: 100dvh; background: radial-gradient(1200px 700px at 80% 100%, #0e2338 0%, transparent 60%), #071729; color: #e8f1fb; position: relative; display: grid; }
+.auth-flat-lang { position: fixed; top: 16px; inset-inline-end: 16px; z-index: 5; display: inline-flex; gap: 2px; padding: 4px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(8,22,40,.8); }
+.auth-flat-lang button { border: 0; background: transparent; color: #9db4cc; font-size: .72rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.auth-flat-lang button.active { background: #14385c; color: #fff; }
+.auth-flat-main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 18px 40px; text-align: center; }
+.auth-flat-logo { display: block; margin-bottom: 22px; }
+.auth-flat-logo img { height: 34px; width: auto; max-width: 70vw; }
+.auth-flat-title { color: #fff; font-size: 1.75rem; font-weight: 600; margin: 0 0 8px; }
+.auth-flat-sub { color: #9db4cc; font-size: .95rem; margin: 0 0 26px; }
+.auth-flat .auth-card { width: min(414px, 100%); text-align: start; padding: 22px; background: #0f2c48; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.auth-flat .auth-card form { gap: 18px; }
+.auth-flat .field > span { display: block; text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; font-weight: 600; color: #a9bdd2; margin-bottom: 8px; }
+.auth-flat .field input { width: 100%; background: #0b2239; border: 1px solid rgba(255,255,255,.12); color: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: none; }
+.auth-flat .field input:focus { outline: none; border-color: #3b9dff; }
+.auth-flat .password-wrap { position: relative; }
+.auth-flat .password-wrap .icon-btn { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); color: #cfe0f2; background: transparent; border: 0; }
+.auth-flat .btn-primary, .auth-flat .btn.primary, .auth-flat button[type=submit].btn { background: #3fa0ff !important; background-image: none !important; color: #fff !important; border: 0; border-radius: 12px; box-shadow: none !important; font-weight: 600; }
+.auth-flat .auth-note { background: transparent; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; color: #b3c6da; }
+.auth-flat .auth-note svg { color: #3fa0ff; }
+.auth-flat .muted, .auth-flat .small { color: #9db4cc; }
+.auth-flat h3 { color: #fff; }
+@media (max-width: 480px) { .auth-flat-title { font-size: 1.5rem; } }
