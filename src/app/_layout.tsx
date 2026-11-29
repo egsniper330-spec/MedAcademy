@@ -4,9 +4,10 @@
 // will throw immediately with a full diagnostic instead of silently succeeding.
 import { assertBackendConfigured } from '@/lib/backend-config-guard';
 
+import '@/lib/webColorSchemeSync';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
-import { View, AppState, Platform, useColorScheme } from 'react-native';
+import { View, AppState, useColorScheme } from 'react-native';
 import { PortalHost } from '@rn-primitives/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -392,19 +393,6 @@ const RootLayout: React.FC = () => {
   const isDarkScheme = useColorScheme() === 'dark';
   useSystemBars(isDarkScheme);
 
-  // WEB ONLY: the browser/OS light<->dark preference changing while the app is
-  // open does not re-render screens that are already mounted (new screens are
-  // fine). Follow the device by remounting the app content when it changes.
-  // No setting, no stored preference, no forced scheme.
-  const [webSchemeKey, setWebSchemeKey] = useState('');
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => setWebSchemeKey(mq.matches ? 'dark' : 'light');
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
   return (
     // I18nProvider is OUTERMOST so every screen/component can call useTranslation()
     // and so the active locale is seeded from the device BEFORE the first child
@@ -432,7 +420,6 @@ const RootLayout: React.FC = () => {
                   above navigation, below the update gate. Never shown offline. */}
               <MaintenanceGate>
                 <ToastProvider>
-                  <React.Fragment key={webSchemeKey}>
                   <View style={{ flex: 1 }}>
                     {/* Impersonation banner — shown above everything when Login As is active */}
                     <ImpersonationBanner />
@@ -440,7 +427,6 @@ const RootLayout: React.FC = () => {
                   </View>
                   {/* Recent Apps protection: opaque overlay on inactive/background */}
                   <SecureAppOverlay />
-                  </React.Fragment>
                   <PortalHost />
                 </ToastProvider>
               </MaintenanceGate>
