@@ -39,19 +39,9 @@ function apply(next: ThemePreference) {
   subs.forEach((s) => s());
 }
 
-function watchSystemOnWeb() {
-  try {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-      if (pref === 'system') webListeners.forEach((l) => l({ colorScheme: webSystemScheme() }));
-    });
-  } catch { /* no live system updates on this runtime */ }
-}
-
 /** Call once at startup: dark immediately (first paint), then the stored choice. */
 export function initThemePreference() {
   apply('dark');
-  watchSystemOnWeb();
   AsyncStorage.getItem(THEME_PREF_KEY)
     .then((v) => { if (isPref(v) && v !== pref) apply(v); })
     .catch(() => { /* stay on the dark default */ });
