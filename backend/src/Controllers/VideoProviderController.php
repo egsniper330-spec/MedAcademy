@@ -64,7 +64,7 @@ final class VideoProviderController
                 $providers[] = [
                     'id'                  => 'default-' . $key,
                     'provider_key'        => $key,
-                    'display_name'        => $key === 'plyr' ? 'Plyr' : 'VdoCipher',
+                    'display_name'        => 'Plyr',
                     'is_globally_enabled' => true,
                     'updated_at'          => null,
                 ];

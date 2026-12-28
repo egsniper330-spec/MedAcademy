@@ -862,8 +862,8 @@ export default function CourseDetail() {
             <option value="coming_soon">{t('courses.videoComingSoon')}</option>
           </Select>
           <div className="field-stack">
-            {/* Video uploads are retired with VdoCipher: YouTube is the only supported
-                source, so a lesson either carries a YouTube URL or is marked coming soon. */}
+            {/* YouTube is the only supported video source: a lesson either
+                carries a YouTube URL or is marked coming soon. */}
             {lessonForm.video_type === 'youtube' ? (
               <Input
                 label={t('courses.youtubeUrl')}

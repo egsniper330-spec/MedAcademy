@@ -10,10 +10,9 @@ use MedAcademy\Utils\Uuid;
 
 /**
  * VIDEO PROVIDER POLICY — the authoritative availability decision for the
- * platform's two real video providers:
+ * platform's video provider:
  *
  *   plyr       — YouTube/Plyr playback path (lessons.video_type = 'youtube')
- *   vdocipher  — secure VdoCipher DRM playback path (lessons.video_type = 'vdocipher')
  *
  * ─── Model ───────────────────────────────────────────────────────────────────
  *   video_providers               — one row per provider, is_globally_enabled
@@ -40,11 +39,10 @@ use MedAcademy\Utils\Uuid;
 final class VideoProviderPolicyService
 {
     /** Stable machine keys — the only registry entries the client knows. */
-    public const PROVIDERS = ['plyr', 'vdocipher'];
+    public const PROVIDERS = ['plyr'];
 
     /** Lesson-level video_type values that map to each provider. */
     public const VIDEO_TYPE_MAP = [
-        'vdocipher' => 'vdocipher',
         'youtube'   => 'plyr',
     ];
 
@@ -135,7 +133,7 @@ final class VideoProviderPolicyService
             $globals = array_map(
                 static fn(string $k): array => [
                     'provider_key'        => $k,
-                    'display_name'        => $k === 'plyr' ? 'Plyr' : 'VdoCipher',
+                    'display_name'        => 'Plyr',
                     'is_globally_enabled' => 1,
                 ],
                 self::PROVIDERS
@@ -223,7 +221,7 @@ final class VideoProviderPolicyService
             throw new ApiException(422, 'Unknown video provider', ['unknown_provider']);
         }
         $db = Database::instance();
-        $display = $providerKey === 'plyr' ? 'Plyr' : 'VdoCipher';
+        $display = 'Plyr';
         $db->query(
             'INSERT INTO `video_providers` (`id`, `provider_key`, `display_name`, `is_globally_enabled`, `created_at`, `updated_at`)
              VALUES (?, ?, ?, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))

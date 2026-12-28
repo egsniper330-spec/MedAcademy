@@ -363,7 +363,7 @@ export default function Courses() {
                   estimated_minutes: Number(lesson.estimated_minutes ?? 0) || 0,
                   status: 'draft',
                   order_index: Number(lesson.order_index ?? 0) || 0,
-                  video_type: ['vdocipher', 'youtube', 'coming_soon'].includes(String(lesson.video_type))
+                  video_type: ['youtube', 'coming_soon'].includes(String(lesson.video_type))
                     ? String(lesson.video_type) : 'coming_soon',
                   youtube_video_id: typeof lesson.youtube_video_id === 'string' ? lesson.youtube_video_id : null,
                   is_preview: Boolean(lesson.is_preview),
